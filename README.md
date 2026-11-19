@@ -29,6 +29,8 @@ The original model systematically underestimated the observed default rate in th
 
 These results demonstrate the importance of distinguishing between a model's ability to rank borrowers by risk and the reliability of its estimated probabilities.
 
+The reported recalibration results were obtained in the exploratory modelling experiment. The currently persisted model contains the fitted preprocessing and logistic regression pipeline, but does not incorporate the subsequent probability calibration corrections. Integrating calibration into the reusable modelling and inference pipeline remains part of the development roadmap.
+
 The experiment is retrospective and subject to limitations arising from selective loan acceptance, outcome availability and differences between origination cohorts. These limitations are discussed in the
 [Limitations](#limitations) section below.
 
@@ -60,7 +62,7 @@ The `data/raw/` directory is excluded from version control through
 
 ### Python Environment
 
-The project requires Python 3.11 or 3.12.
+The project requires Python 3.15.
 
 From the repository root, create and activate a virtual environment:
 
@@ -73,9 +75,23 @@ Install the project dependencies:
 
 ```bash
 python -m pip install --upgrade pip
-python -m pip install -e .
-python -m pip install jupyterlab matplotlib ipykernel pytest
+python -m pip install -r requirements-lock.txt
+python -m pip install --no-deps -e .
 ```
+Verify the installation:
+
+```bash
+python -m pip check
+python -m pytest -q
+```
+
+The pinned dependencies in `requirements-lock.txt` were generated
+and independently verified using Python 3.15.2 on Windows.
+Compatibility with other Python versions and operating systems has
+not been independently verified.
+
+For further details on dependency management and environment
+reproduction, see [Environment and Dependencies](docs/environment.md).
 
 The commands above use Git Bash on Windows. Virtual environment activation differs on other operating systems and shells.
 
@@ -117,7 +133,9 @@ Run the existing automated tests from the repository root:
 python -m pytest
 ```
 
-The current test suite checks the temporal data-splitting logic. Additional tests and automated experiment reproduction will be introduced as the project develops.
+The current test suite covers temporal data partitioning, preprocessing, model training and model persistence. These tests verify selected components of the ML pipeline, but do not yet constitute a complete end-to-end reproduction of the modelling experiments.
+
+Additional tests will be introduced as the project develops, including input schema validation, probability calibration, inference and automated experiment reproduction.
 
 ## Decision Problem
 
@@ -162,11 +180,12 @@ The current project implements the initial predictive modelling and calibration 
 
 ## Repository Structure
 
-The repository currently has the following structure:
+The main files and directories of the repository are organised as follows:
 
 ```text
 underwriting-ml-platform/
 ├── docs/
+│   ├── environment.md
 │   └── problem_definition.md
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb
@@ -175,11 +194,17 @@ underwriting-ml-platform/
 │   └── underwriting/
 │       ├── __init__.py
 │       ├── data.py
-│       └── preprocessing.py
+│       ├── preprocessing.py
+│       └── training.py
 ├── tests/
-│   └── test_data.py
+│   ├── test_data.py
+│   ├── test_model_persistence.py
+│   ├── test_preprocessing.py
+│   └── test_training.py
+├── .gitattributes
 ├── .gitignore
 ├── pyproject.toml
+├── requirements-lock.txt
 └── README.md
 ```
 
@@ -243,9 +268,13 @@ The project's roadmap is organised into the five stages listed below.
 **Status: In progress**
 
 - [x] Establish the Python project structure.
-- [x] Introduce automated tests for temporal data partitioning.
-- [ ] Extract preprocessing, modelling, calibration and evaluation functionality into reusable Python modules.
-- [ ] Implement a reproducible training and evaluation pipeline.
+- [x] Implement reusable data partitioning and preprocessing modules.
+- [x] Extract baseline model training into a reusable Python module.
+- [x] Introduce automated tests for data partitioning, preprocessing, training and model persistence.
+- [x] Establish pinned dependencies and verify environment reproducibility.
+- [ ] Integrate probability calibration into the reusable modelling pipeline.
+- [ ] Implement and test a reusable inference interface.
+- [ ] Implement a reproducible end-to-end training and evaluation workflow.
 - [ ] Introduce experiment tracking and model versioning.
 - [ ] Expand automated testing and data validation.
 

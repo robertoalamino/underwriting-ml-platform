@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "underwriting-ml-platform"
 version = "0.1.0"
 description = "Reproducible machine learning platform for credit risk and underwriting decisions"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.15,<3.16"
 dependencies = [
     "numpy>=1.26,<3",
-    "pandas>=2.2,<3",
+    "pandas>=3,<4",
     "scikit-learn>=1.5,<2",
     "joblib>=1.4,<2"
 ]
