@@ -67,17 +67,30 @@ The project requires Python 3.15.
 From the repository root, create and activate a virtual environment:
 
 ```bash
-python -m venv .venv
+py -3.15 -m venv .venv
 source .venv/Scripts/activate
 ```
 
-Install the project dependencies:
+Upgrade pip:
 
 ```bash
 python -m pip install --upgrade pip
+```
+
+On Windows with Python 3.15, installing PyYAML 6.0.3 may require
+disabling its optional C extension:
+
+```bash
+PYYAML_FORCE_LIBYAML=0 python -m pip install --no-binary=PyYAML PyYAML==6.0.3
+```
+
+Install the pinned dependencies and the project in editable mode:
+
+```bash
 python -m pip install -r requirements-lock.txt
 python -m pip install --no-deps -e .
 ```
+
 Verify the installation:
 
 ```bash
@@ -93,7 +106,8 @@ not been independently verified.
 For further details on dependency management and environment
 reproduction, see [Environment and Dependencies](docs/environment.md).
 
-The commands above use Git Bash on Windows. Virtual environment activation differs on other operating systems and shells.
+The commands above use Git Bash on Windows. Virtual environment
+activation differs on other operating systems and shells.
 
 ### Reproducing the Experiments
 
@@ -125,17 +139,62 @@ The modelling experiment uses the following chronological partitions:
 
 The 2018 cohort is reserved for diagnostic investigation because its observed outcomes are particularly susceptible to loan-maturity bias.
 
-### Automated Tests
+### Model Inference
 
-Run the existing automated tests from the repository root:
+The project provides a reusable inference interface for loading a
+previously fitted scikit-learn pipeline and estimating default
+probabilities independently of the exploratory notebooks.
 
-```bash
-python -m pytest
+After generating the model artefact through the modelling experiment,
+the saved pipeline can be loaded using:
+
+```python
+from underwriting.inference import (
+    load_model,
+    predict_default_probability,
+)
+
+pipeline = load_model("models/logistic_regression_pipeline.joblib")
+
+probabilities = predict_default_probability(pipeline, applicants)
 ```
 
-The current test suite covers temporal data partitioning, preprocessing, model training and model persistence. These tests verify selected components of the ML pipeline, but do not yet constitute a complete end-to-end reproduction of the modelling experiments.
+Here, `applicants` is a pandas DataFrame containing the input features
+expected by the fitted preprocessing pipeline. The function returns
+a one-dimensional NumPy array containing the estimated probability
+of default for each observation, preserving the input row order.
 
-Additional tests will be introduced as the project develops, including input schema validation, probability calibration, inference and automated experiment reproduction.
+The current persisted pipeline produces probabilities that do not
+incorporate the subsequent calibration corrections investigated in
+the modelling experiment.
+
+Explicit input schema validation and integration of probability
+calibration remain part of the development roadmap.
+
+### Automated Tests
+
+Run the automated test suite from the repository root:
+
+```bash
+python -m pytest -q
+```
+
+The current test suite covers:
+
+- Chronological data partitioning and temporal data validation.
+- Numerical and categorical feature preprocessing.
+- Logistic regression model training.
+- Model persistence and prediction consistency.
+- Model inference and identification of the default class.
+- Rejection of models without the expected default class.
+
+These tests verify selected components of the ML pipeline, but do
+not yet constitute a complete end-to-end reproduction of the
+modelling experiments.
+
+Additional tests will be introduced as the project develops,
+including input schema validation, probability calibration and
+automated experiment reproduction.
 
 ## Decision Problem
 
@@ -194,10 +253,12 @@ underwriting-ml-platform/
 │   └── underwriting/
 │       ├── __init__.py
 │       ├── data.py
+│       ├── inference.py
 │       ├── preprocessing.py
 │       └── training.py
 ├── tests/
 │   ├── test_data.py
+│   ├── test_inference.py
 │   ├── test_model_persistence.py
 │   ├── test_preprocessing.py
 │   └── test_training.py
@@ -272,8 +333,9 @@ The project's roadmap is organised into the five stages listed below.
 - [x] Extract baseline model training into a reusable Python module.
 - [x] Introduce automated tests for data partitioning, preprocessing, training and model persistence.
 - [x] Establish pinned dependencies and verify environment reproducibility.
+- [x] Implement and test a reusable inference interface.
+- [ ] Implement and test input schema validation.
 - [ ] Integrate probability calibration into the reusable modelling pipeline.
-- [ ] Implement and test a reusable inference interface.
 - [ ] Implement a reproducible end-to-end training and evaluation workflow.
 - [ ] Introduce experiment tracking and model versioning.
 - [ ] Expand automated testing and data validation.
