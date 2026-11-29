@@ -1,6 +1,13 @@
 from dataclasses import dataclass
-from sklearn.pipeline import Pipeline
+
+import numpy as np
+import pandas as pd
+from pandas.api.types import (
+    is_float_dtype,
+    is_integer_dtype,
+)
 from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
 from sklearn.utils.validation import check_is_fitted
 
 @dataclass(frozen=True)
@@ -116,3 +123,81 @@ def extract_input_schema(pipeline: Pipeline) -> InputSchema:
         numerical_features=numerical_features,
         categorical_features=categorical_features,
     )
+
+def validate_input(
+    applicants: pd.DataFrame,
+    schema: InputSchema,
+) -> None:
+    """Validate applicant data against the model's input schema."""
+
+    if not isinstance(applicants, pd.DataFrame):
+        raise TypeError("Applicant data must be a pandas DataFrame.")
+
+    if not isinstance(schema, InputSchema):
+        raise TypeError("Expected an InputSchema object.")
+
+    if len(applicants) == 0:
+        raise ValueError("Applicant data must contain at least one row.")
+
+    if not applicants.columns.is_unique:
+        raise ValueError("Applicant data contains duplicate column names.")
+
+    if not all(
+        isinstance(column, str)
+        for column in applicants.columns
+    ):
+        raise TypeError(
+            "Applicant column names must be strings."
+        )
+
+    missing_features = [
+        feature
+        for feature in schema.required_features
+        if feature not in applicants.columns
+    ]
+
+    if missing_features:
+        raise ValueError(
+            f"Missing required features: {missing_features}"
+        )
+
+    for feature in schema.numerical_features:
+        column = applicants[feature]
+
+        if not (
+            is_integer_dtype(column.dtype)
+            or is_float_dtype(column.dtype)
+        ):
+            raise TypeError(
+                f"Numerical feature '{feature}' must have "
+                f"a real numerical data type; received {column.dtype}."
+            )
+
+        if np.isinf(column.dropna()).any():
+            raise ValueError(
+                f"Numerical feature '{feature}' contains infinite values."
+            )
+
+    for feature in schema.categorical_features:
+        column = applicants[feature]
+
+        observed = column.dropna()
+
+        if not all(isinstance(value, str) for value in observed):
+            raise TypeError(
+                f"Categorical feature '{feature}' must contain "
+                "string values."
+            )
+
+        missing = column[column.isna()]
+
+        if not all(
+            isinstance(value, (float, np.floating))
+            and np.isnan(value)
+            for value in missing
+        ):
+            raise ValueError(
+                f"Categorical feature '{feature}' contains "
+                "unsupported missing-value representations. "
+                "Use NaN instead of None or pandas NA."
+            )

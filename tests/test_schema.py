@@ -1,11 +1,12 @@
-import pytest
-import pandas as pd
-
 from dataclasses import FrozenInstanceError
+
+import pandas as pd
+import pytest
 from sklearn.compose import ColumnTransformer
 from sklearn.exceptions import NotFittedError
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+
 from underwriting.preprocessing import build_preprocessor
 from underwriting.schema import InputSchema, extract_input_schema
 from underwriting.training import train_logistic_regression

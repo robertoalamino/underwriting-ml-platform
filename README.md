@@ -146,30 +146,93 @@ previously fitted scikit-learn pipeline and estimating default
 probabilities independently of the exploratory notebooks.
 
 After generating the model artefact through the modelling experiment,
-the saved pipeline can be loaded using:
+the following example can be executed from the repository root:
 
 ```python
+import pandas as pd
+
 from underwriting.inference import (
     load_model,
     predict_default_probability,
 )
+from underwriting.schema import extract_input_schema
 
 pipeline = load_model("models/logistic_regression_pipeline.joblib")
 
+schema = extract_input_schema(pipeline)
+print(schema)
+
+applicants = pd.DataFrame({
+    "fico_n": [720],
+    "dti_n": [15.0],
+    "revenue": [60000.0],
+    "loan_amnt": [10000.0],
+    "emp_length": ["5 years"],
+    "purpose": ["car"],
+    "home_ownership_n": ["RENT"],
+    "addr_state": ["CA"],
+})
+
 probabilities = predict_default_probability(pipeline, applicants)
+
+print(probabilities)
 ```
 
-Here, `applicants` is a pandas DataFrame containing the input features
-expected by the fitted preprocessing pipeline. The function returns
-a one-dimensional NumPy array containing the estimated probability
-of default for each observation, preserving the input row order.
+The inference function returns a one-dimensional NumPy array
+containing the estimated probability of default for each observation,
+preserving the input row order.
+
+The example uses synthetic input values to demonstrate the inference
+interface and is not intended to represent an economically validated
+loan application.
 
 The current persisted pipeline produces probabilities that do not
 incorporate the subsequent calibration corrections investigated in
 the modelling experiment.
 
-Explicit input schema validation and integration of probability
-calibration remain part of the development roadmap.
+### Input Validation
+
+The inference interface automatically validates applicant data before
+executing the predictive pipeline.
+
+The structural input schema is extracted from the fitted preprocessing
+pipeline rather than defined through a hard-coded list of features.
+This allows the expected input features to remain consistent with
+the configuration of the fitted model.
+
+The schema identifies the required numerical and categorical features
+and can be inspected independently using `extract_input_schema()`.
+
+The current validation contract is as follows:
+
+| Input property | Validation policy |
+| -------------- | ----------------- |
+| Input container | A non-empty pandas DataFrame |
+| Column names | Unique strings |
+| Required features | All model-required features must be present |
+| Additional features | Permitted and discarded during preprocessing |
+| Column ordering | Arbitrary |
+| Numerical features | Real integer or floating-point data types |
+| Infinite numerical values | Rejected |
+| Numerical missing values | Supported through compatible numerical data types |
+| Categorical features | Non-missing values must be strings |
+| Categorical missing values | Must be represented by floating-point NaN |
+| Previously unseen categories | Permitted and handled by the fitted encoder |
+
+Invalid inputs raise descriptive `TypeError` or `ValueError`
+exceptions before prediction is executed.
+
+Validation does not modify the supplied DataFrame or automatically
+convert unsupported input representations.
+
+The validation contract is designed for the preprocessing architecture
+implemented in this project. It does not guarantee compatibility with
+arbitrary scikit-learn pipelines.
+
+The current implementation provides structural and data-type validation.
+Domain-specific constraints, including economically meaningful numerical
+ranges, permissible categorical domains and cross-feature consistency,
+remain subject to further development.
 
 ### Automated Tests
 
@@ -186,15 +249,28 @@ The current test suite covers:
 - Logistic regression model training.
 - Model persistence and prediction consistency.
 - Model inference and identification of the default class.
-- Rejection of models without the expected default class.
+- Structural schema construction and internal consistency.
+- Schema extraction from fitted preprocessing pipelines.
+- Structural, numerical and categorical input validation.
+- Supported and unsupported missing-value representations.
+- Prediction invariance under column reordering, additional
+  features and equivalent input representations.
+- Rejection of invalid applicant data before prediction.
 
-These tests verify selected components of the ML pipeline, but do
-not yet constitute a complete end-to-end reproduction of the
-modelling experiments.
+The test suite uses small synthetic datasets to verify individual
+components and their integration without requiring access to the
+full LendingClub dataset or the persisted underwriting model.
+
+Compatibility with the actual persisted underwriting model has also
+been verified separately through a smoke test.
+
+These tests do not yet constitute a complete end-to-end reproduction
+of the modelling experiments or a comprehensive assessment of
+production readiness.
 
 Additional tests will be introduced as the project develops,
-including input schema validation, probability calibration and
-automated experiment reproduction.
+including probability calibration, domain-specific data validation,
+automated experiment reproduction and deployment verification.
 
 ## Decision Problem
 
@@ -255,12 +331,15 @@ underwriting-ml-platform/
 │       ├── data.py
 │       ├── inference.py
 │       ├── preprocessing.py
+│       ├── schema.py
 │       └── training.py
 ├── tests/
 │   ├── test_data.py
 │   ├── test_inference.py
+│   ├── test_input_validation.py
 │   ├── test_model_persistence.py
 │   ├── test_preprocessing.py
+│   ├── test_schema.py
 │   └── test_training.py
 ├── .gitattributes
 ├── .gitignore
@@ -334,11 +413,12 @@ The project's roadmap is organised into the five stages listed below.
 - [x] Introduce automated tests for data partitioning, preprocessing, training and model persistence.
 - [x] Establish pinned dependencies and verify environment reproducibility.
 - [x] Implement and test a reusable inference interface.
-- [ ] Implement and test input schema validation.
+- [x] Implement and test structural input schema validation.
 - [ ] Integrate probability calibration into the reusable modelling pipeline.
 - [ ] Implement a reproducible end-to-end training and evaluation workflow.
 - [ ] Introduce experiment tracking and model versioning.
-- [ ] Expand automated testing and data validation.
+- [ ] Establish a documented testing strategy and acceptance criteria.
+- [ ] Expand automated testing and domain-specific data validation.
 
 ### 3. Underwriting Decision Optimisation
 

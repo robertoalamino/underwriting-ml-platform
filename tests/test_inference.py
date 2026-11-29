@@ -3,11 +3,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from underwriting.training import train_logistic_regression
 from underwriting.inference import (
     load_model,
     predict_default_probability,
 )
+from underwriting.schema import InputSchema
+from underwriting.training import train_logistic_regression
 
 
 def test_inference(tmp_path):
@@ -57,7 +58,7 @@ def test_inference(tmp_path):
 
     np.testing.assert_array_equal(probabilities, expected)
 
-def test_default_probability_class_order():
+def test_default_probability_class_order(monkeypatch):
     """Ensure default probability uses class 1, regardless of ordering."""
 
     class MockPipeline:
@@ -66,7 +67,14 @@ def test_default_probability_class_order():
         def predict_proba(self, applicants):
             return np.array([[0.8, 0.2], [0.3, 0.7]])
 
-    applicants = pd.DataFrame({"income": [1000.0, 2000.0]})
+    monkeypatch.setattr(
+        "underwriting.inference.extract_input_schema",
+        lambda pipeline: InputSchema(("income",), ()),
+    )
+
+    applicants = pd.DataFrame({
+        "income": [1000.0, 2000.0],
+    })
 
     probabilities = predict_default_probability(
         MockPipeline(),
@@ -94,3 +102,59 @@ def test_missing_default_class():
         match="The model does not contain default class 1",
     ):
         predict_default_probability(MockPipeline(), applicants)
+
+@pytest.mark.parametrize(
+    "applicants, exception, message",
+    [
+        (
+            pd.DataFrame({"income": [1000.0]}),
+            ValueError,
+            "Missing required features",
+        ),
+        (
+            pd.DataFrame({
+                "income": ["1000"],
+                "grade": ["A"],
+            }),
+            TypeError,
+            "real numerical data type",
+        ),
+        (
+            pd.DataFrame({
+                "income": [np.inf],
+                "grade": ["A"],
+            }),
+            ValueError,
+            "contains infinite values",
+        ),
+        (
+            pd.DataFrame({
+                "income": [1000.0],
+                "grade": [1],
+            }),
+            TypeError,
+            "must contain string values",
+        ),
+    ],
+)
+def test_inference_rejects_invalid_input(
+    monkeypatch, applicants, exception, message
+):
+    class MockPipeline:
+        classes_ = np.array([0, 1])
+
+        def predict_proba(self, applicants):
+            pytest.fail(
+                "Prediction must not execute for invalid input."
+            )
+
+    monkeypatch.setattr(
+        "underwriting.inference.extract_input_schema",
+        lambda pipeline: InputSchema(("income",), ("grade",)),
+    )
+
+    with pytest.raises(exception, match=message):
+        predict_default_probability(
+            MockPipeline(),
+            applicants,
+        )
