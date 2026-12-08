@@ -12,9 +12,14 @@ permissions:
 
 jobs:
   test:
-    name: Automated Tests
-    runs-on: windows-latest
+    name: Automated Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
 
     steps:
       - name: Check out repository
