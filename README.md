@@ -1,5 +1,7 @@
 # Underwriting ML Platform
 
+[![Continuous Integration](https://github.com/robertoalamino/underwriting-ml-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/robertoalamino/underwriting-ml-platform/actions/workflows/ci.yml)
+
 **A reproducible machine learning project for credit risk modelling, probability calibration and underwriting decision optimisation.**
 
 This project explores the development of an end-to-end machine learning (ML) platform for consumer credit underwriting, combining statistical modelling, predictive analytics, software engineering and MLOps.
@@ -62,13 +64,23 @@ The `data/raw/` directory is excluded from version control through
 
 ### Python Environment
 
-The project requires Python 3.15.
+The project requires Python 3.15 and separates its runtime,
+testing and research dependencies.
 
-From the repository root, create and activate a virtual environment:
+From the repository root, create and activate a virtual environment.
+
+On Windows using Git Bash:
 
 ```bash
 py -3.15 -m venv .venv
 source .venv/Scripts/activate
+```
+
+On Linux:
+
+```bash
+python3.15 -m venv .venv
+source .venv/bin/activate
 ```
 
 Upgrade pip:
@@ -77,18 +89,20 @@ Upgrade pip:
 python -m pip install --upgrade pip
 ```
 
-On Windows with Python 3.15, installing PyYAML 6.0.3 may require
-disabling its optional C extension:
+#### Runtime environment
+
+To install the reusable ML package without testing or notebook tools:
 
 ```bash
-PYYAML_FORCE_LIBYAML=0 python -m pip install --no-binary=PyYAML PyYAML==6.0.3
+python -m pip install -c requirements-lock.txt -e .
 ```
 
-Install the pinned dependencies and the project in editable mode:
+#### Testing environment
+
+To install the package and its automated testing dependencies:
 
 ```bash
-python -m pip install -r requirements-lock.txt
-python -m pip install --no-deps -e .
+python -m pip install -c requirements-lock.txt -e . --group test
 ```
 
 Verify the installation:
@@ -98,16 +112,24 @@ python -m pip check
 python -m pytest -q
 ```
 
-The pinned dependencies in `requirements-lock.txt` were generated
-and independently verified using Python 3.15.2 on Windows.
-Compatibility with other Python versions and operating systems has
-not been independently verified.
+#### Research and development environment
 
-For further details on dependency management and environment
-reproduction, see [Environment and Dependencies](docs/environment.md).
+Reproducing the exploratory notebook experiments requires the full
+research and development environment, including JupyterLab and
+visualisation tools.
 
-The commands above use Git Bash on Windows. Virtual environment
-activation differs on other operating systems and shells.
+The complete dependency snapshot was generated and independently
+verified using Python 3.15.2 on Windows.
+
+For installation instructions, including the Windows-specific
+PyYAML workaround, see
+[Environment and Dependencies](docs/environment.md).
+
+The minimal testing environment has been independently verified
+on Windows and Linux through GitHub Actions using Python 3.15.2.
+
+Cross-platform compatibility of the complete research environment
+has not yet been independently established.
 
 ### Reproducing the Experiments
 
@@ -261,6 +283,24 @@ The test suite uses small synthetic datasets to verify individual
 components and their integration without requiring access to the
 full LendingClub dataset or the persisted underwriting model.
 
+The same automated test suite is executed through GitHub Actions
+on Windows and Linux using Python 3.15.2.
+
+The continuous integration workflow is triggered by pushes to
+`main`, pull requests targeting `main`, and manual execution.
+
+Each job independently installs the package and its testing
+dependencies, verifies dependency consistency and executes the
+complete automated test suite.
+
+The workflow configuration is available in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+Execution results are available through the repository's
+[Actions tab](https://github.com/robertoalamino/underwriting-ml-platform/actions).
+
+The testing environment does not require JupyterLab or other
+notebook-specific dependencies.
+
 Compatibility with the actual persisted underwriting model has also
 been verified separately through a smoke test.
 
@@ -319,6 +359,9 @@ The main files and directories of the repository are organised as follows:
 
 ```text
 underwriting-ml-platform/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── docs/
 │   ├── environment.md
 │   └── problem_definition.md
@@ -414,6 +457,8 @@ The project's roadmap is organised into the five stages listed below.
 - [x] Establish pinned dependencies and verify environment reproducibility.
 - [x] Implement and test a reusable inference interface.
 - [x] Implement and test structural input schema validation.
+- [x] Separate runtime, testing and research dependencies.
+- [x] Establish cross-platform continuous integration using GitHub Actions.
 - [ ] Integrate probability calibration into the reusable modelling pipeline.
 - [ ] Implement a reproducible end-to-end training and evaluation workflow.
 - [ ] Introduce experiment tracking and model versioning.
@@ -435,7 +480,7 @@ The project's roadmap is organised into the five stages listed below.
 **Status: Planned**
 
 - [ ] Containerise the application using Docker.
-- [ ] Introduce automated CI/CD workflows.
+- [ ] Introduce automated continuous deployment workflows.
 - [ ] Implement API-based model serving.
 - [ ] Investigate cloud deployment using Microsoft Azure.
 - [ ] Develop data and model monitoring.
