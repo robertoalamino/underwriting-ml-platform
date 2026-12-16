@@ -46,3 +46,31 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# LaTeX compilation artefacts
+*.aux
+*.toc
+*.out
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.dvi
+*.xdv
+*.nav
+*.snm
+*.vrb
+
+# LaTeX editor artefacts
+*.tex.bak
+*.txss
+*.synctex.gz(busy)
+
+# Compiled mathematical documentation
+docs/maths-formulation.pdf
