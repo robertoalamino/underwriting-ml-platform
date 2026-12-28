@@ -4,7 +4,7 @@
 \usepackage{lmodern}
 \usepackage[margin=24mm,headheight=15pt]{geometry}
 \usepackage{amsmath,amssymb,mathtools}
-\usepackage{booktabs,array,tabularx,microtype}
+\usepackage{booktabs,array,tabularx,longtable,microtype}
 \usepackage[dvipsnames]{xcolor}
 \usepackage{fancyhdr,hyperref,enumitem}
 \definecolor{ink}{HTML}{17354A}
@@ -68,6 +68,119 @@ Analytical identities and their assumptions; numerical safeguards and their cons
 \tableofcontents
 \clearpage
 
+
+% -------------------------------
+% Notation
+% -------------------------------
+\section*{Notation}
+\addcontentsline{toc}{section}{Notation}
+Bold lower-case symbols denote vectors (generally column vectors); bold upper-case symbols denote matrices or random vectors. A hat denotes an estimate, an overbar an empirical mean, and a tilde an imputed or reparameterised quantity, as specified below. Subscript $i$ indexes observations; $j$ and $k$ index features, classes, bins or populations as indicated by the context. All logarithms are natural. Unless otherwise specified, calibration fitting sums are over the validation cohort $\va$. Symbols used only as local dummy variables or indices have their meaning within the corresponding expression.
+
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.30\textwidth}>{\raggedright\arraybackslash}p{.66\textwidth}@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning}\\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Symbol} & \textbf{Meaning (continued)}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\multicolumn{2}{@{}l}{\textbf{Probability, data and decisions}}\\
+$\R,\ \Prob,\ \E,\ \ind\{\cdot\}$ & Real numbers, probability, expectation and indicator function.\\
+$\mathsf P_t,\ \mathsf P_j,\ \mathsf P_{\boldsymbol\theta}$ & Distribution in cohort $t$, population $j$, or under parameter vector $\boldsymbol\theta$.\\
+$\mathbf X,\ \mathbf x,\ \mathbf x_i$ & Random raw feature vector, a realised feature vector, and that of observation $i$.\\
+$Y,\ y_i$ & Binary loan outcome; 1 is default (Charged Off), 0 is Fully Paid.\\
+$T,\ t,\ t_i;\ A,\ O$ & Origination year, its realised values; historical acceptance and outcome-availability indicators.\\
+$Y_h,\ \tau_{\rm default},\ h$ & Alternative fixed-horizon outcome, time to default and horizon.\\
+$\pi_t(\mathbf x),\ \pi(\mathbf x)$ & True conditional risk in cohort $t$ under the recorded inclusion rule, or in the population of interest.\\
+$\pi,\ \pi_j,\ \pi^{(j)}(\mathbf x)$ & Population prevalence, prevalence in population $j$, and its conditional risk under $\Prob_j$. The locally abbreviated $\pi$ may also represent $\pi(\mathbf x)$.\\
+$\mathcal H,\ \mathcal I,\ N$ & Historical dataset, its full index set, and total number of observations.\\
+$\tr,\ \va,\ \te,\ \diagset$ & Training, validation/calibration, out-of-time test and diagnostic index sets.\\
+$I,\ n_I,\ n_{I,k}$ & Arbitrary observation index set, its size, and its class-$k$ count ($k=0,1$).\\
+$B,\ n_I(B),\ \pi(B),\ \widehat\pi_I(B)$ & Feature/time subgroup or probability group, its count, population prevalence and empirical default rate in $I$ (where defined).\\
+$\widehat\pi_I,\ \widehat\pi$ & Empirical prevalence in $I$; in calibration estimation $\widehat\pi=\widehat\pi_\va$.\\
+$n,\ n_k$ & Calibration sample size $n_\va$ and corresponding class counts $n_{\va,k}$.\\
+$G,\ L,\ V,\ p^\star$ & Gain on repayment, loss on default, expected decision value and break-even default probability.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Preprocessing}}\\
+$\mathcal X,\ \mathbf x^{(n)},\ \mathbf x^{(c)}$ & Raw feature space, numerical and categorical subvectors.\\
+$x_{ij},\ x_{ik}^{(c)}$ & Raw numerical feature $j$ and categorical feature $k$ in row $i$.\\
+$M_j,\ m_j,\ \widetilde x_{ij}$ & Observed training-value multiset, its median and the imputed numerical coordinate.\\
+$\mu_j,\ s_j,\ s_j^{\rm eff},\ u_{ij}$ & Imputed training mean, standard deviation, effective scale and standardised coordinate.\\
+$c^{(c)},\ m_k^{(c)}$ & A category value and the fitted categorical mode.\\
+$\mathcal C_k,\ K_k,\ c_{kr}$ & Ordered fitted category collection, its size and its $r$th category.\\
+$\mathbf h_k(c^{(c)})$ & One-hot encoding of a category in feature block $k$.\\
+$\Phi_\tr,\ d,\ \mathbf v_i,\ \mathbf V_I$ & Frozen training-fitted preprocessing map, output dimension, transformed feature column vector, and design matrix on $I$.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Baseline logistic regression}}\\
+$\xi,\ \sigma(\xi),\ \logit(p),\ \softplus(\xi)$ & Generic real argument, logistic function, log-odds of an interior probability, and $\log(1+e^\xi)$.\\
+$\beta_0,\ \boldsymbol\beta,\ \beta_j$ & Baseline intercept, coefficient vector and scalar coefficient $j$; hats denote the fitted values.\\
+$\beta_{kr},\ \beta_{ks}$ & Coefficients corresponding to the indicated categories of feature $k$.\\
+$\eta_i,\ \eta(\mathbf x)$ & Native linear predictor (pre-sigmoid logit) for row $i$ or input $\mathbf x$.\\
+$p(\mathbf x),\ p_i,\ p$ & Fitted default probability, its value in row $i$, and a scalar probability argument. In the decision expression, $p$ is the probability used to value the loan.\\
+$\ell(y,p),\ \ell_i$ & Individual Bernoulli negative log-likelihood and its value for observation $i$.\\
+$\mathcal L_{\rm tr}$ & Training Bernoulli likelihood (not a loss).\\
+$J_{\rm tr},\ C$ & Sum-loss penalised training objective and inverse regularisation strength.\\
+$\mathbf w,\ \mathbf D,\ \mathbf R_{\rm pen}$ & Augmented baseline coefficient vector, intercept-augmented training design and penalty matrix.\\
+$\mathbf 1,\ \mathbf p,\ \mathbf y$ & Column of ones in a design matrix, vector of probabilities and vector of outcomes.\\
+$\mathbf W$ & Diagonal matrix of baseline logistic curvature weights $p_i(1-p_i)$.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Discrimination and scoring}}\\
+$r_i,\ c,\ \widehat y_i(c)$ & Risk score, decision threshold and predicted binary label.\\
+$\mathrm{TP},\ \mathrm{FP},\ \mathrm{TPR},\ \mathrm{FPR}$ & True and false positive counts and corresponding rates.\\
+$\mathrm{Prec}_k,\ \mathrm{Rec}_k$ & Precision and recall after the $k$th tied score group is included.\\
+$\mathrm{AUC},\ \mathrm{AP}$ & Area under the ROC curve and non-interpolated average precision.\\
+$L_I,\ c_{\rm f},\ c_{\rm f,min}$ & Mean log loss on $I$, a constant probability forecast and its empirical log-loss minimiser.\\
+$h_{\rm B},\ D_{\rm KL}$ & Binary entropy and Kullback--Leibler divergence.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Calibration and diagnostics}}\\
+$P=p(\mathbf X),\ Z=z(P)$ & Frozen fitted score and its logit, considered as random variables.\\
+$B_k,\ I_k,\ n_{B_k}$ & Calibration bin, indices in that bin and its membership count.\\
+$\overline p_k,\ \overline y_k,\ \overline p_I$ & Bin mean prediction, bin observed default rate and cohort mean prediction.\\
+$g_k,\ g_I$ & Signed calibration gap in a bin or cohort (observed minus predicted).\\
+$F_P,\ F_P^{-1}$ & Score distribution function and quantile function.\\
+$z(p),\ z_i$ & Unclipped logit of $p$; fixed logit of row $i$ used for calibration (clipped when applicable).\\
+$a,\ b,\ a_0,\ a_{\rm const}$ & Full calibration intercept and slope, intercept-only coefficient ($b=1$), and optimal intercept for a constant calibration predictor ($b=0$).\\
+$\boldsymbol\theta=(a,b)^\top$ & Full calibration parameter vector; also a generic vector of parameters in the inverse-problem discussion.\\
+$q(p;a,b),\ q(\mathbf x),\ q_i$ & Logistic calibration map, calibrated default probability for an input and its value for row $i$. In the proper-scoring derivation $q$ is a generic reported probability.\\
+$q_0(p;a_0),\ q_{0,i}$ & Intercept-only calibration map and resulting probability in row $i$.\\
+$p_\times$ & Intersection of the full unclipped calibration map with the identity when $b\ne1$.\\
+$\zeta,\ \zeta_i$ & Affine calibration logit; $\zeta_i=a+bz_i$.\\
+$J_{\rm cal},\ \mathbf H_{\rm cal}$ & Mean calibration negative log-likelihood and its Hessian.\\
+$w_i,\ S_k,\ \mu_w,\ \operatorname{Var}_w(z)$ & Logistic curvature weight, weighted raw moment sum, weighted mean and weighted variance of the logits.\\
+$\gamma,\ z_0$ & Identifiable affine combination and common logit in the constant-design case.\\
+$s_i,\ \mathbf z_i^{\rm aug}$ & Signed outcome $2y_i-1$ and intercept-augmented calibration predictor $(1,z_i)^\top$.\\
+$\mathbf d,\ \lambda,\ \psi(\mathbf d),\ \delta$ & Parameter-space direction, displacement along it, directional coercivity function and its positive lower bound; $\lambda$ is also the local family parameter in the constant-design example.\\
+$z_k^{\min},\ z_k^{\max},\ \overline z_k$ & Class-$k$ minimum, maximum and mean calibration logits.\\
+$f(a_0)$ & Intercept-only mean negative log-likelihood.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{Numerical safeguards and optimisation}}\\
+$\varepsilon_{\rm mach},\ M_{\rm max}$ & Machine epsilon and largest finite positive number in binary64.\\
+$\varepsilon,\ c_\varepsilon(p),\ z_\varepsilon(p)$ & Calibration clipping threshold, clipped probability and its logit.\\
+$q_\varepsilon(p;a,b)$ & Logistic calibration map using the clipped input logit.\\
+$z_{\min},\ z_{\max}$ & Extrema of the calibration-sample logits.\\
+$a_{\rm lo},\ a_{\rm hi}$; $a_{\rm lo}^*,\ a_{\rm hi}^*$ & Analytical intercept-only root bracket and its expanded numerical bracket.\\
+$\mu_z,\ s_z,\ \widetilde z_i$ & Calibration logit mean, standard deviation and standardised logit.\\
+$\widetilde a,\ \widetilde b,\ \widetilde{\boldsymbol\theta}$ & Calibration intercept, slope and parameter vector in standardised coordinates.\\
+$\widetilde J_{\rm cal},\ \widetilde{\mathbf H}_{\rm cal}$ & Same calibration objective and its Hessian in standardised coordinates.\\
+$\mathbf I_2$ & Two-dimensional identity matrix.\\
+$c_{\rm ref},\ M_z$ & Reference logit subtracted in computing the mean, and maximum absolute centred logit.\\
+$\boldsymbol\Delta,\ R,\ m(\boldsymbol\Delta)$ & Candidate trust-region step, radius and local quadratic model.\\
+$\zeta_i^{\rm fit},\ \zeta_i^{\rm rec}$ & Affine logits evaluated in fitted standardised coordinates and after coefficient reconstruction.\\
+$\rho,\ 1-\rho$ & Mathematical matrix density and sparsity.\\
+$C_+,\ C_-,\ \Delta\mathrm{AUC}$ & Formerly concordant and discordant pairs becoming tied, and the resulting change in AUC.\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textbf{General inverse problems}}\\
+$\mathbf F(\boldsymbol\theta),\ \mathbf J,\ J_{ij}$ & Observation map, sensitivity matrix and its scalar entries.\\
+$\mathbf d_{\rm obs},\ \mathbf W_{\rm obs}$ & Observed-data vector and positive-definite weight matrix.\\
+$J_{\rm inv},\ \mathbf H_{\rm GN}$ & Weighted least-squares objective and Gauss--Newton Hessian approximation.\\
+\end{longtable}
+}
+\clearpage
+
 % XXXXXXXXXXXXXXXXXXXXXX
 % Analytical Formulation
 % XXXXXXXXXXXXXXXXXXXXXX
@@ -77,27 +190,27 @@ Analytical identities and their assumptions; numerical safeguards and their cons
 % Statistical and Decision Problems
 % ---------------------------------
 \section{Statistical and decision problems}
-Let $X$ denote the observable applicant/loan feature vector, $Y$ the binary outcome, $T$ the origination year, $A$ the historical acceptance indicator and $O$ the indicator that the outcome is available under the dataset inclusion rule. The recorded target is
+Let $\mathbf X$ denote the observable applicant/loan feature vector, $Y$ the binary outcome, $T$ the origination year, $A$ the historical acceptance indicator and $O$ the indicator that the outcome is available under the dataset inclusion rule. The recorded target is
 \begin{equation}
  Y=\begin{cases}
  1,&\text{Charged Off},\\
  0,&\text{Fully Paid}.
  \end{cases}
 \end{equation}
-The intended predictive problem is estimation of the risk of default if a loan is granted, conventionally written $\Prob(Y=1\mid X=x)$. A rejected applicant has no observed outcome for that counterfactual loan. The data support a more restricted estimand:
+The intended predictive problem is estimation of the risk of default if a loan is granted, conventionally written $\Prob(Y=1\mid \mathbf X=\mathbf x)$. A rejected applicant has no observed outcome for that counterfactual loan. The data support a more restricted estimand:
 \begin{equation}
- \pi_t(x)=\Prob(Y=1\mid X=x,T=t,A=1,O=1).
+ \pi_t(\mathbf x)=\Prob(Y=1\mid \mathbf X=\mathbf x,T=t,A=1,O=1).
  \label{eq:estimand}
 \end{equation}
 Here $Y$ refers to the observed terminal loan status, not default by a specified time horizon. Conditioning on $A=1,O=1$ matters: the sample excludes rejected applications and loans outside the observed-outcome definition. The baseline does not explicitly use $T$ as a predictor; it learns a relationship over the training cohort mixture. Temporal evaluation investigates whether that relationship transfers to later cohorts.
 
-Distinguish true conditional risk $\pi_t(x)$, fitted probability $p(x)$ and calibrated probability $q(x)$. These are generally different functions. No causal interpretation of regression coefficients is assumed.
+Distinguish true conditional risk $\pi_t(\mathbf x)$, fitted probability $p(\mathbf x)$ and calibrated probability $q(\mathbf x)$. These are generally different functions. No causal interpretation of regression coefficients is assumed.
 
 \subsection{Decision-theoretic motivation}
-The original problem definition separates risk estimation from economic decisions. Let $G\ge0$ be the gain when an approved loan does not default, and $L\ge0$ be the loss when it defaults. In a simplified binary-outcome model with known conditional payoffs and zero value of declining,
+The original problem definition separates risk estimation from economic decisions. Let $G\ge0$ be the gain when an approved loan does not default, and $L\ge0$ be the loss when it defaults. In a simplified binary-outcome model with known conditional payoffs and zero value of declining, write $p$ for the default probability used in the decision:
 \begin{align}
- V(\mathrm{approve}\mid x)&=(1-p)G-pL=G-p(G+L),\\
- V(\mathrm{decline}\mid x)&=0.
+ V(\mathrm{approve}\mid \mathbf x)&=(1-p)G-pL=G-p(G+L),\\
+ V(\mathrm{decline}\mid \mathbf x)&=0.
 \end{align}
 For $G+L>0$, the idealised non-negative-value region is
 \begin{equation}
@@ -112,9 +225,9 @@ Equation~\eqref{eq:threshold} assumes risk neutrality, no opportunity cost and n
 \section{Data and temporal partitioning}
 Represent the historical data by
 \begin{equation}
- \mathcal H=\{(x_i,y_i,t_i):i=1,\ldots,N\},\qquad N=1{,}347{,}681.
+ \mathcal H=\{(\mathbf x_i,y_i,t_i):i\in\mathcal I\},\qquad \mathcal I=\{1,\ldots,N\},\qquad N=1{,}347{,}681.
 \end{equation}
-All empirical averages below are unweighted unless stated otherwise. The chronological partition is $\mathcal H=\tr\sqcup\va\sqcup\te\sqcup\diagset$.
+All empirical averages below are unweighted unless stated otherwise. The chronological index partition is $\mathcal I=\tr\sqcup\va\sqcup\te\sqcup\diagset$.
 \begin{center}
 \begin{tabular}{llr}
 \toprule
@@ -134,16 +247,16 @@ For a subset $I$ with $n_I=|I|>0$, its observed default rate (prevalence) is
 \end{equation}
 For a subgroup $B$ of the feature/time space, define its count $n_I(B)$ and conditional empirical rate by
 \begin{align}
- n_I(B)&=\sum_{i\in I}\ind\{(x_i,t_i)\in B\},\\
- \widehat\pi_I(B)&=\frac{\sum_{i\in I}y_i\ind\{(x_i,t_i)\in B\}}{n_I(B)},
+ n_I(B)&=\sum_{i\in I}\ind\{(\mathbf x_i,t_i)\in B\},\\
+ \widehat\pi_I(B)&=\frac{\sum_{i\in I}y_i\ind\{(\mathbf x_i,t_i)\in B\}}{n_I(B)},
  \qquad n_I(B)>0.
 \end{align}
-The exploration notebook computes rates by year, FICO interval and pairs of FICO--DTI intervals. FICO bin edges are $300,600,650,700,750,800,850$; DTI edges are $0,10,20,30,40,\infty$, with right-closed intervals and the lowest endpoint included. Empty groups cannot define a rate. A feature mean in a subgroup uses only observed values, dividing by their number rather than by all loans in that group. Under IID Bernoulli sampling in a fixed group, $\operatorname{Var}(\widehat\pi)=\pi(1-\pi)/n$; temporal or borrower dependence, selection and nonstationarity can invalidate this uncertainty approximation.
+The exploration notebook computes rates by year, FICO interval and pairs of FICO--DTI intervals. FICO bin edges are $300,600,650,700,750,800,850$; DTI edges are $0,10,20,30,40,\infty$, with right-closed intervals and the lowest endpoint included. Empty groups cannot define a rate. A feature mean in a subgroup uses only observed values, dividing by their number rather than by all loans in that group. Under IID Bernoulli sampling in a fixed group $B$ with prevalence $\pi(B)$, $\operatorname{Var}(\widehat\pi_I(B))=\pi(B)[1-\pi(B)]/n_I(B)$; temporal or borrower dependence, selection and nonstationarity can invalidate this uncertainty approximation.
 
 \subsection{Leakage and distribution change}
-The factorisations
+Writing $\mathsf P_t$ for the cohort distribution, the factorisations
 \begin{equation}
- P_t(X,Y)=P_t(X)P_t(Y\mid X)=P_t(Y)P_t(X\mid Y)
+ \mathsf P_t(\mathbf X,Y)=\mathsf P_t(\mathbf X)\mathsf P_t(Y\mid\mathbf X)=\mathsf P_t(Y)\mathsf P_t(\mathbf X\mid Y)
 \end{equation}
 distinguish change in feature distribution, class prevalence and conditional risk. These mechanisms may coexist. A change in observed default rate alone does not identify the cause.
 
@@ -152,8 +265,8 @@ Preprocessing and classifier parameters are learned using $\tr$ only. Calibratio
 \section{Preprocessing as a fitted mathematical map}
 The raw input comprises four numerical and four categorical features:
 \begin{align*}
- x^{(n)}&=(\texttt{fico\_n},\texttt{dti\_n},\texttt{revenue},\texttt{loan\_amnt}),\\
- x^{(c)}&=(\texttt{emp\_length},\texttt{purpose},\texttt{home\_ownership\_n},
+ \mathbf x^{(n)}&=(\texttt{fico\_n},\texttt{dti\_n},\texttt{revenue},\texttt{loan\_amnt}),\\
+ \mathbf x^{(c)}&=(\texttt{emp\_length},\texttt{purpose},\texttt{home\_ownership\_n},
  \texttt{addr\_state}).
 \end{align*}
 Let $\Phi_{\tr}:\mathcal X\to\R^d$ denote the fitted preprocessing map. Its output dimension $d$ is generally larger than eight.
@@ -181,36 +294,36 @@ The divisor $n_\tr$, not $n_\tr-1$, is the implemented scaler convention. Ideall
 \subsection{Categorical mode imputation and one-hot encoding}
 For categorical coordinate $k$, the training mode is
 \begin{equation}
- m_k^{(c)}\in\arg\max_c\sum_{i\in\tr}\ind\{x_{ik}^{(c)}=c\},
+ m_k^{(c)}\in\arg\max_{c^{(c)}}\sum_{i\in\tr}\ind\{x_{ik}^{(c)}=c^{(c)}\},
 \end{equation}
 computed on observed values. A missing value is replaced by this category. The implementation resolves tied modes by selecting the smallest category; an entirely missing training column has no empirical mode. Let $\mathcal C_k=(c_{k1},\ldots,c_{kK_k})$ be the ordered categories learned after imputation. Then
 \begin{equation}
- h_k(c)=\big(\ind\{c=c_{k1}\},\ldots,\ind\{c=c_{kK_k}\}\big)^\top.
+ \mathbf h_k(c^{(c)})=\big(\ind\{c^{(c)}=c_{k1}\},\ldots,\ind\{c^{(c)}=c_{kK_k}\}\big)^\top.
 \end{equation}
-Known categories have exactly one unit coordinate. With unknown-category ignoring, $c\notin\mathcal C_k$ maps to the all-zero block, not to the mode or to a new fitted coordinate. All learned one-hot coordinates are retained; no reference category is dropped.
+Known categories have exactly one unit coordinate. With unknown-category ignoring, $c^{(c)}\notin\mathcal C_k$ maps to the all-zero block, not to the mode or to a new fitted coordinate. All learned one-hot coordinates are retained; no reference category is dropped.
 
 \subsection{Concatenation and design matrix}
 \begin{align}
- v_i=\Phi_\tr(x_i)&=\big(u_{i1},\ldots,u_{i4},
- h_1^\top,\ldots,h_4^\top\big)^\top,\\
- V_I&=(v_i^\top)_{i\in I}\in\R^{n_I\times d},\qquad
+ \mathbf v_i=\Phi_\tr(\mathbf x_i)&=\big(u_{i1},\ldots,u_{i4},
+ \mathbf h_1^\top,\ldots,\mathbf h_4^\top\big)^\top,\\
+ \mathbf V_I&=(\mathbf v_i^\top)_{i\in I}\in\R^{n_I\times d},\qquad
  d=4+\sum_{k=1}^4K_k.
 \end{align}
-Here $h_k$ is evaluated on the imputed categorical coordinate of row $i$. This formula assumes all four numerical and categorical input features are retained, as in the historical fit. Its output dimension is 85. Unused raw columns are projected away; the fitted transformation determines ordering.
+Here $\mathbf h_k$ is evaluated on the imputed categorical coordinate of row $i$. This formula assumes all four numerical and categorical input features are retained, as in the historical fit. Its output dimension is 85. Unused raw columns are projected away; the fitted transformation determines ordering.
 
 Every fitted statistic and category dictionary remains frozen after training. Refitting on validation or test data changes the coordinate system in which the learned coefficients are defined, even if the output dimension remains the same.
 
 \section{Logistic regression as a Bernoulli model}
-For a transformed observation $v_i$, define
+For a transformed observation $\mathbf v_i$, define
 \begin{equation}
- \eta_i=\beta_0+\beta^\top v_i,\qquad
- p_i=\sigma(\eta_i),\qquad \sigma(t)=\frac{1}{1+e^{-t}}.
+ \eta_i=\beta_0+\boldsymbol\beta^\top\mathbf v_i,\qquad
+ p_i=\sigma(\eta_i),\qquad \sigma(\xi)=\frac{1}{1+e^{-\xi}}.
  \label{eq:sigmoid}
 \end{equation}
-For finite $t$, $\sigma(t)\in(0,1)$, $\sigma(0)=1/2$,
-$\sigma(-t)=1-\sigma(t)$, and
+For finite $\xi$, $\sigma(\xi)\in(0,1)$, $\sigma(0)=1/2$,
+$\sigma(-\xi)=1-\sigma(\xi)$, and
 \begin{align}
- \sigma'(t)&=\sigma(t)[1-\sigma(t)]>0,\\
+ \sigma'(\xi)&=\sigma(\xi)[1-\sigma(\xi)]>0,\\
  \frac{p_i}{1-p_i}&=e^{\eta_i},&
  \logit(p_i)&=\log\frac{p_i}{1-p_i}=\eta_i.
  \label{eq:odds}
@@ -220,7 +333,7 @@ An increment $\Delta v_j$ multiplies the odds by $\exp(\beta_j\Delta v_j)$ with 
 \subsection{Likelihood and negative log-likelihood}
 Under conditional independence of the training labels given the features, the Bernoulli likelihood is
 \begin{equation}
- \mathcal L(\beta_0,\beta)=
+ \mathcal L_{\rm tr}(\beta_0,\boldsymbol\beta)=
  \prod_{i\in\tr}p_i^{y_i}(1-p_i)^{1-y_i}.
 \end{equation}
 Taking logs converts the product into a sum. The per-observation negative log-likelihood is
@@ -233,32 +346,32 @@ All logarithms are natural. With the logistic link,
  \ell(y,\sigma(\eta))
  &=\log(1+e^\eta)-y\eta\\
  &=\softplus((1-2y)\eta),\qquad
- \softplus(t):=\log(1+e^t).
+ \softplus(\xi):=\log(1+e^\xi).
  \label{eq:margin}
 \end{align}
 The second identity follows by treating $y=0$ and $y=1$ separately, and will be important for numerical stability.
 
 \subsection{L2-regularised estimation}
 \status{implemented baseline}
-For the unweighted binary L2-regularised scikit-learn objective with unpenalised intercept, an equivalent sum-loss convention is
+For the unweighted binary L2-regularised scikit-learn objective with unpenalised intercept, an equivalent sum-loss convention, with objective denoted by $J_{\rm tr}$, is
 \begin{equation}
- (\widehat\beta_0,\widehat\beta)
- =\arg\min_{\beta_0,\beta}\left\{
+ (\widehat\beta_0,\widehat{\boldsymbol\beta})
+ =\arg\min_{\beta_0,\boldsymbol\beta}\left\{
  \sum_{i\in\tr}\ell(y_i,\sigma(\eta_i))+
- \frac{1}{2C}\|\beta\|_2^2\right\}.
+ \frac{1}{2C}\|\boldsymbol\beta\|_2^2\right\}.
  \label{eq:ridge}
 \end{equation}
-Dividing the entire objective by $n_\tr$ leaves its minimiser unchanged; the mean-loss penalty is then $\|\beta\|_2^2/(2Cn_\tr)$, not $\|\beta\|_2^2/(2C)$. This relative scaling matters. Smaller $C$ means stronger regularisation; $C\to\infty$ removes the penalty. The project specifies $C=1$, L-BFGS optimisation, maximum 1,000 iterations and random state 42. Define $w=(\beta_0,\beta^\top)^\top$, $D=(\mathbf 1,V_\tr)$ and $P=\operatorname{diag}(0,1,\ldots,1)$. With $p=\sigma(Dw)$ elementwise, the gradient and Hessian of the sum objective $J$ are
+Dividing the entire objective by $n_\tr$ leaves its minimiser unchanged; the mean-loss penalty is then $\|\boldsymbol\beta\|_2^2/(2Cn_\tr)$, not $\|\boldsymbol\beta\|_2^2/(2C)$. This relative scaling matters. Smaller $C$ means stronger regularisation; $C\to\infty$ removes the penalty. The project specifies $C=1$, L-BFGS optimisation, maximum 1,000 iterations and random state 42. Define $\mathbf w=(\beta_0,\boldsymbol\beta^\top)^\top$, $\mathbf D=(\mathbf 1,\mathbf V_\tr)$ and $\mathbf R_{\rm pen}=\operatorname{diag}(0,1,\ldots,1)$. With $\mathbf p=\sigma(\mathbf D\mathbf w)$ elementwise and $\mathbf y=(y_i)_{i\in\tr}$, the gradient and Hessian of the sum objective $J_{\rm tr}$ are
 \begin{align}
- \nabla J(w)&=D^\top(p-y)+C^{-1}Pw,\\
- \nabla^2J(w)&=D^\top W D+C^{-1}P,\qquad
- W=\operatorname{diag}(p_i(1-p_i)).
+ \nabla J_{\rm tr}(\mathbf w)&=\mathbf D^\top(\mathbf p-\mathbf y)+C^{-1}\mathbf R_{\rm pen}\mathbf w,\\
+ \nabla^2 J_{\rm tr}(\mathbf w)&=\mathbf D^\top\mathbf W\mathbf D+C^{-1}\mathbf R_{\rm pen},\qquad
+ \mathbf W=\operatorname{diag}(p_i(1-p_i)).
  \label{eq:trainhess}
 \end{align}
-The objective is convex. For finite $w$, positive $C$ and nonempty data, the Hessian is positive definite: the penalty controls coefficient directions and the likelihood gives positive intercept curvature. This resolves the redundancy of full one-hot blocks and intercept for the penalised fit. For both classes present and finite features, a finite minimiser exists: the penalty bounds coefficient norms on a sublevel set and the likelihood prevents the intercept diverging with bounded coefficients. At a finite exact optimum,
+The objective is convex. For finite $\mathbf w$, positive $C$ and nonempty data, the Hessian is positive definite: the penalty controls coefficient directions and the likelihood gives positive intercept curvature. This resolves the redundancy of full one-hot blocks and intercept for the penalised fit. For both classes present and finite features, a finite minimiser exists: the penalty bounds coefficient norms on a sublevel set and the likelihood prevents the intercept diverging with bounded coefficients. At a finite exact optimum,
 \begin{equation}
  \sum_{i\in\tr}(p_i-y_i)=0,\qquad
- V_\tr^\top(p-y)=-\widehat\beta/C.
+ \mathbf V_\tr^\top(\mathbf p-\mathbf y)=-\widehat{\boldsymbol\beta}/C.
  \label{eq:trainbalance}
 \end{equation}
 Thus at the optimum, mean training probability equals training prevalence. This does not require equality on later cohorts, nor exact equality at a prematurely stopped optimiser.
@@ -266,8 +379,8 @@ Thus at the optimum, mean training probability equals training prevalence. This 
 \subsection{Prediction and positive class}
 The persisted baseline represents
 \begin{equation}
- p(x)=\sigma\big(\widehat\beta_0+
- \widehat\beta^\top\Phi_\tr(x)\big).
+ p(\mathbf x)=\sigma\big(\widehat\beta_0+
+ \widehat{\boldsymbol\beta}^\top\Phi_\tr(\mathbf x)\big).
  \label{eq:frozen}
 \end{equation}
 The probability output has one column per fitted class. The default probability must correspond to label $1$, not to a fixed positional assumption about class ordering. The reusable inference interface implements this rule and rejects models lacking class $1$. Predicted vectors preserve input row correspondence.
@@ -279,13 +392,13 @@ Let $I$ be an evaluation cohort and $r_i$ denote a risk score, usually $p_i$ or 
 \begin{align}
  \mathrm{TP}(c)&=\sum_{i\in I}y_i\widehat y_i(c),&
  \mathrm{FP}(c)&=\sum_{i\in I}(1-y_i)\widehat y_i(c),\\
- \mathrm{TPR}(c)&=\frac{\mathrm{TP}(c)}{n_+},&
- \mathrm{FPR}(c)&=\frac{\mathrm{FP}(c)}{n_-},
+ \mathrm{TPR}(c)&=\frac{\mathrm{TP}(c)}{n_{I,1}},&
+ \mathrm{FPR}(c)&=\frac{\mathrm{FP}(c)}{n_{I,0}},
 \end{align}
-where $n_+=\sum_I y_i$ and $n_-=n_I-n_+$. False negatives and true negatives are $n_+-\mathrm{TP}$ and $n_--\mathrm{FP}$. For both classes present, area under the ROC curve equals
+where $n_{I,1}=\sum_{i\in I} y_i$ and $n_{I,0}=n_I-n_{I,1}$. False negatives and true negatives are $n_{I,1}-\mathrm{TP}$ and $n_{I,0}-\mathrm{FP}$. For both classes present, area under the ROC curve equals
 \begin{equation}
- \mathrm{AUC}=\frac{1}{n_+n_-}
- \sum_{i:y_i=1}\sum_{j:y_j=0}
+ \mathrm{AUC}=\frac{1}{n_{I,1}n_{I,0}}
+ \sum_{\substack{i\in I\\y_i=1}}\sum_{\substack{j\in I\\y_j=0}}
  \left[\ind\{r_i>r_j\}+\frac12\ind\{r_i=r_j\}\right].
  \label{eq:auc}
 \end{equation}
@@ -296,9 +409,9 @@ It equals the probability of correctly ranking a uniformly sampled positive--neg
  \mathrm{Precision}(c)=\frac{\mathrm{TP}(c)}{\mathrm{TP}(c)+\mathrm{FP}(c)},
  \qquad \mathrm{Recall}(c)=\mathrm{TPR}(c),
 \end{equation}
-when denominators are positive. Sweep distinct scores in descending order; $P_k,R_k$ denote precision and recall after including all loans tied at the $k$th distinct score. Taking $R_0=0$,
+when denominators are positive. Sweep distinct scores in descending order; $\mathrm{Prec}_k,\mathrm{Rec}_k$ denote precision and recall after including all loans tied at the $k$th distinct score. Taking $\mathrm{Rec}_0=0$,
 \begin{equation}
- \mathrm{AP}=\sum_k(R_k-R_{k-1})P_k.
+ \mathrm{AP}=\sum_k(\mathrm{Rec}_k-\mathrm{Rec}_{k-1})\mathrm{Prec}_k.
  \label{eq:ap}
 \end{equation}
 This is the non-interpolated average precision used by the project, not trapezoidal integration of the PR curve. At a given threshold,
@@ -313,30 +426,30 @@ The project uses mean log loss without a regularisation term:
 \begin{equation}
  L_I(p)=\frac1{n_I}\sum_{i\in I}\ell(y_i,p_i).
 \end{equation}
-If the true conditional probability is $\pi(x)$ while the reported probability is $q(x)$, then (writing $\pi=\pi(x)$ and $q=q(x)$)
+If the true conditional probability is $\pi(\mathbf x)$ while the reported probability is $q(\mathbf x)$, then (writing $\pi=\pi(\mathbf x)$ and $q=q(\mathbf x)$)
 \begin{align}
- \E[\ell(Y,q)\mid X=x]
+ \E[\ell(Y,q)\mid \mathbf X=\mathbf x]
  &=-\pi\log q-(1-\pi)\log(1-q)\\
- &=H(\pi)+D_{\mathrm{KL}}(\operatorname{Bern}(\pi)\|\operatorname{Bern}(q)),\\
- H(\pi)&=-\pi\log\pi-(1-\pi)\log(1-\pi),\\
+ &=h_{\rm B}(\pi)+D_{\mathrm{KL}}(\operatorname{Bern}(\pi)\|\operatorname{Bern}(q)),\\
+ h_{\rm B}(\pi)&=-\pi\log\pi-(1-\pi)\log(1-\pi),\\
  D_{\mathrm{KL}}&=\pi\log\frac\pi q+(1-\pi)\log\frac{1-\pi}{1-q}\ge0.
 \end{align}
 With usual endpoint conventions, equality in the KL inequality occurs exactly at $q=\pi$. Log loss is therefore strictly proper: reporting the true probability minimises expected loss. Lower empirical loss alone does not prove calibration or better ranking.
 
 \subsection{Constant probability reference models}
-With a constant forecast $c$,
+With a constant forecast $c_{\rm f}$,
 \begin{equation}
- L_I(c)=-\widehat\pi_I\log c-(1-\widehat\pi_I)\log(1-c).
+ L_I(c_{\rm f})=-\widehat\pi_I\log c_{\rm f}-(1-\widehat\pi_I)\log(1-c_{\rm f}).
 \end{equation}
 When $0<\widehat\pi_I<1$,
 \begin{equation}
- \frac{dL_I}{dc}=\frac{c-\widehat\pi_I}{c(1-c)},\quad
- c_{\min}=\widehat\pi_I,\quad L_I(c_{\min})=H(\widehat\pi_I).
+ \frac{dL_I}{dc_{\rm f}}=\frac{c_{\rm f}-\widehat\pi_I}{c_{\rm f}(1-c_{\rm f})},\quad
+ c_{\rm f,min}=\widehat\pi_I,\quad L_I(c_{\rm f,min})=h_{\rm B}(\widehat\pi_I).
 \end{equation}
-The training-rate constant $c=\widehat\pi_\tr$ is a genuine frozen forecast. The validation-rate oracle constant $c=\widehat\pi_\va$ uses validation labels and is only a retrospective comparator. Neither constant predictor distinguishes loans within a cohort.
+The training-rate constant $c_{\rm f}=\widehat\pi_\tr$ is a genuine frozen forecast. The validation-rate oracle constant $c_{\rm f}=\widehat\pi_\va$ uses validation labels and is only a retrospective comparator. Neither constant predictor distinguishes loans within a cohort.
 
 \section{Probability calibration}
-Let $P=p(X)$ be the frozen probability as a random variable. Perfect calibration in the population of interest means
+Let $P=p(\mathbf X)$ be the frozen probability as a random variable. Perfect calibration in the population of interest means
 \begin{equation}
  \boxed{\E[Y\mid P]=P\quad\text{almost surely}.}
  \label{eq:cal}
@@ -345,20 +458,20 @@ For every score group $B$ with positive probability, it implies
 $\E[Y\mid P\in B]=\E[P\mid P\in B]$. Taking expectations gives $\E[Y]=\E[P]$. The reverse implication is false because overprediction in one group may cancel underprediction in another. A constant predictor equal to prevalence can be perfectly calibrated yet have no discrimination.
 
 \subsection{Empirical calibration diagnostics}
-Partition predictions into bins $B_k$, with $I_k=\{i\in I:p_i\in B_k\}$ and $n_k=|I_k|$. For nonempty bins,
+Write $\overline p_I=n_I^{-1}\sum_{i\in I}p_i$. Partition predictions into bins $B_k$, with $I_k=\{i\in I:p_i\in B_k\}$ and $n_{B_k}=|I_k|$. For nonempty bins,
 \begin{align}
- \overline p_k&=\frac1{n_k}\sum_{i\in I_k}p_i,&
- \overline y_k&=\frac1{n_k}\sum_{i\in I_k}y_i,\\
+ \overline p_k&=\frac1{n_{B_k}}\sum_{i\in I_k}p_i,&
+ \overline y_k&=\frac1{n_{B_k}}\sum_{i\in I_k}y_i,\\
  g_k&=\overline y_k-\overline p_k,&
- g_I&=\widehat\pi_I-\overline p_I=\sum_k\frac{n_k}{n_I}g_k.
+ g_I&=\widehat\pi_I-\overline p_I=\sum_k\frac{n_{B_k}}{n_I}g_k.
  \label{eq:gaps}
 \end{align}
 The reliability diagram plots $(\overline p_k,\overline y_k)$ relative to the diagonal. Points above it indicate underprediction. The notebook requests ten quantile bins, with edges based on empirical score quantiles. In the population the corresponding quantile function is $F_P^{-1}(u)=\inf\{p:F_P(p)\ge u\}$; the empirical version uses the sample distribution, with interpolation and edge conventions determined by the library. Repeated scores or quantile edges can lead to unequal bin membership or fewer nonempty bins. Different cohorts/calibration maps can have different bin edges. Mean agreement is a necessary but not sufficient condition for group calibration.
 
-Optional measures include binned expected calibration error $\sum_k(n_k/n_I)|g_k|$, which depends on the binning, and Brier score $n_I^{-1}\sum_I(y_i-p_i)^2$, a proper probability score. Neither is a reported metric of the current experiment.
+Optional measures include binned expected calibration error $\sum_k(n_{B_k}/n_I)|g_k|$, which depends on the binning, and Brier score $n_I^{-1}\sum_{i\in I}(y_i-p_i)^2$, a proper probability score. Neither is a reported metric of the current experiment.
 
 \subsection{Logistic recalibration}
-For $0<p<1$ define $z=\logit(p)=\log p-\log(1-p)$. Logistic recalibration posits an affine approximation to the conditional log-odds of the outcome given the score:
+For $0<p<1$ define $z(p)=\logit(p)=\log p-\log(1-p)$. Logistic recalibration posits an affine approximation to the conditional log-odds of the outcome given the score $Z=z(P)$:
 \begin{equation}
  \logit\big(\Prob(Y=1\mid Z=z)\big)\approx a+bz.
 \end{equation}
@@ -374,12 +487,12 @@ Identity calibration is $(a,b)=(0,1)$, the ideal population values for a calibra
 \end{equation}
 For $0<b<1$ log-odds differences contract, while $b>1$ expands them. Because
 \begin{equation}
- \logit(q)-\logit(p)=a+(b-1)z,
+ \logit(q)-\logit(p)=a+(b-1)z(p),
 \end{equation}
 the full intercept $a$ is the corrected log-odds at $p=1/2$, not necessarily an intercept-only shift. When $b\ne1$, the crossing of $q=p$ occurs at $p_\times=\sigma(a/(1-b))$. A slope less than one therefore need not lower every predicted probability.
 
 \subsection{Unregularised maximum-likelihood estimator}
-Let $n=n_\va$ and $z_i$ be the logits of frozen scores on the calibration cohort (with clipping in the actual notebook). With logits treated as fixed, estimate
+Let $n=n_\va$ (sums without explicit index sets in calibration estimation are over $i\in\va$) and $z_i$ be the logits of frozen scores on the calibration cohort, i.e. $z_i=z_\varepsilon(p_i)$ when clipping is applied, and $z_i=z(p_i)$ otherwise (clipping is used in the actual notebook; see Section~\ref{sec:clip}). With logits treated as fixed, estimate
 \begin{align}
  J_{\rm cal}(a,b)&=\frac1n\sum_{i\in\va}
  [\log(1+e^{a+bz_i})-y_i(a+bz_i)],\\
@@ -388,11 +501,11 @@ Let $n=n_\va$ and $z_i$ be the logits of frozen scores on the calibration cohort
 \end{align}
 The experiment uses unregularised logistic regression on the single predictor $z_i$, with $C=\infty$, L-BFGS and maximum 1,000 iterations. This is a second fit on frozen scores, not a refit of the original model.
 
-Writing $q_i=\sigma(a+bz_i)$ and $w_i=q_i(1-q_i)$, the derivatives are
+Writing $\zeta_i=a+bz_i$ and $q_i=\sigma(\zeta_i)$ and $w_i=q_i(1-q_i)$, the derivatives are
 \begin{align}
- \nabla J_{\rm cal}&=\frac1n
+ \nabla J_{\rm cal}(a,b)&=\frac1n
  \begin{pmatrix}\sum(q_i-y_i)\\\sum z_i(q_i-y_i)\end{pmatrix},\\
- H_{\rm cal}&=\frac1n\begin{pmatrix}
+ \mathbf H_{\rm cal}&=\frac1n\begin{pmatrix}
  \sum w_i&\sum w_i z_i\\
  \sum w_i z_i&\sum w_i z_i^2
  \end{pmatrix}.
@@ -400,7 +513,7 @@ Writing $q_i=\sigma(a+bz_i)$ and $w_i=q_i(1-q_i)$, the derivatives are
 \end{align}
 For every $u,v\in\R$,
 \begin{equation}
- (u,v)H_{\rm cal}(u,v)^\top=\frac1n\sum_i w_i(u+vz_i)^2\ge0.
+ (u,v)\mathbf H_{\rm cal}(u,v)^\top=\frac1n\sum_i w_i(u+vz_i)^2\ge0.
 \end{equation}
 With finite parameters and at least two distinct logits it is strictly positive for nonzero $(u,v)$, proving strict convexity and uniqueness if a finite minimiser exists. It does not prove existence: complete or quasi-complete separation can drive coefficients to infinity without attaining a finite maximum likelihood estimate. For constant logits, only the linear combination $a+bz$ is identifiable.
 
@@ -412,10 +525,298 @@ At a finite unconstrained optimum the first-order conditions yield
 \end{equation}
 Thus the mean predicted probability matches sample prevalence and a logit-weighted moment also matches. This is empirical calibration in the large on the fitting cohort, not proof of calibration in each bin or on future data.
 
-\subsection{Intercept-only recalibration}
-Fix $b=1$ and use $a_0$ for the fitted intercept of this separate model:
+\subsection{Parameter Identifiability}
+\label{sec:identifiability}
+
+Parameter identifiability concerns whether distinct parameter values can generate indistinguishable observable predictions or probability distributions. For a statistical model parameterised by $\boldsymbol{\theta}$, global identifiability requires
+\begin{equation}
+	\mathsf P_{\boldsymbol{\theta}}=\mathsf P_{\boldsymbol{\theta}'}
+	\quad\Longrightarrow\quad
+	\boldsymbol{\theta}=\boldsymbol{\theta}'.
+\end{equation}
+
+In logistic calibration, conditional on the available logits, the parameter-to-probability map is
+\begin{equation}
+	(a,b)\longmapsto
+	\left(\sigma(a+bz_1),\ldots,\sigma(a+bz_n)\right).
+\end{equation}
+
+Since the logistic function is strictly increasing, equality of the predicted probabilities for two parameter pairs implies
+\begin{equation}
+	(a-a')+(b-b')z_i=0
+	\qquad\text{for every }i.
+\end{equation}
+
+If at least two distinct logits are present, subtraction of
+the corresponding equations gives $b=b'$ and hence $a=a'$.
+The parameters are therefore identifiable for a non-constant
+design.
+
+Conversely, if $z_i=z_0$ for every observation, the model depends
+only on the combination
+\begin{equation}
+	\gamma=a+bz_0.
+\end{equation}
+
+An entire family of parameter pairs,
+\begin{equation}
+	(a',b')=(a-\lambda z_0,b+\lambda),
+\end{equation}
+generates identical predictions. Consequently, the individual
+parameters cannot be identified.
+
+\subsubsection{Relationship to the Hessian}
+
+Define
+\begin{equation}
+	S_k=\sum_{i=1}^{n}w_i z_i^k,
+	\qquad w_i=q_i(1-q_i).
+\end{equation}
+
+From Eq.~\eqref{eq:calhess}, the determinant of the calibration
+Hessian is
+\begin{equation}
+	\det \mathbf H_{\rm cal}
+	=\frac{S_0S_2-S_1^2}{n^2}.
+\end{equation}
+
+Introducing the weighted mean and variance
 \begin{align}
- q_0(p;a_0)&=\sigma(z+a_0)
+	\mu_w&=\frac{S_1}{S_0},\\
+	\operatorname{Var}_w(z)
+	&=\frac{1}{S_0}\sum_{i=1}^{n}
+	w_i(z_i-\mu_w)^2,
+\end{align}
+we obtain
+\begin{equation}
+	\boxed{
+		\det \mathbf H_{\rm cal}
+		=\left(\frac{S_0}{n}\right)^2
+		\operatorname{Var}_w(z).
+	}
+\end{equation}
+
+For finite parameters, all weights are strictly positive in
+exact arithmetic. The determinant therefore vanishes precisely
+when the logits are constant.
+
+The singular Hessian reflects the existence of a direction in
+parameter space along which the predictions and likelihood
+remain unchanged.
+
+\subsubsection{Structural and Practical Identifiability}
+
+Even when parameters are mathematically identifiable, they may
+be difficult to estimate reliably from finite data.
+
+For example, if the logits have very small weighted variance,
+the Hessian approaches singularity. Parameter estimates may
+then become highly sensitive to perturbations in the observations.
+
+Similarly, saturation of the logistic function reduces the
+weights $w_i$, decreasing the available curvature information.
+
+Structural identifiability and practical identifiability must
+therefore be distinguished. Positive definiteness of the
+Hessian in exact arithmetic does not guarantee satisfactory
+numerical conditioning or small statistical uncertainty.
+
+\subsubsection{Generalisation to Other Inverse Problems}
+
+The underlying principle extends beyond logistic calibration.
+Consider an observation map
+\begin{equation}
+	\mathbf{F}:\boldsymbol{\theta}
+	\longmapsto \mathbf{F}(\boldsymbol{\theta}).
+\end{equation}
+
+Its sensitivity matrix $\mathbf J$ has entries
+\begin{equation}
+	J_{ij}=
+	\frac{\partial F_i}{\partial\theta_j}.
+\end{equation}
+
+Full column rank of this matrix, under appropriate smoothness
+conditions, provides a sufficient condition for local
+identifiability. Rank deficiency indicates that some parameter
+directions are indistinguishable to first order, although
+higher-order information can sometimes resolve the ambiguity.
+
+For a weighted least-squares inverse problem,
+\begin{equation}
+	J_{\rm inv}(\boldsymbol{\theta})
+	=\frac{1}{2}
+	\left(\mathbf{F}(\boldsymbol{\theta})-\mathbf d_{\rm obs}\right)^\top
+	\mathbf W_{\rm obs}
+	\left(\mathbf{F}(\boldsymbol{\theta})-\mathbf d_{\rm obs}\right),
+\end{equation}
+the Gauss--Newton approximation to the Hessian is
+\begin{equation}
+	\mathbf H_{\rm GN}=\mathbf J^\top\mathbf W_{\rm obs}\mathbf J.
+\end{equation}
+
+For positive-definite $\mathbf W_{\rm obs}$, its rank is determined by the rank
+of the sensitivity matrix. Small singular values of the
+weighted sensitivity matrix indicate weakly constrained
+parameter combinations.
+
+These considerations are relevant to parameter estimation in
+physical inverse problems, including those approached through
+physics-informed neural networks. Identifiability of the
+underlying physical parameters must, however, be distinguished
+from identifiability of the neural network weights themselves.
+
+\subsection{Existence of a Finite Maximum-Likelihood Estimator}
+
+Identifiability does not guarantee the existence of a finite
+maximum-likelihood estimator.
+
+Define the signed outcome and augmented predictor vector by
+\begin{equation}
+	s_i=2y_i-1,
+	\qquad
+	\mathbf z_i^{\rm aug}=
+	\begin{pmatrix}
+		1\\ z_i
+	\end{pmatrix},
+	\qquad
+	\boldsymbol{\theta}=
+	\begin{pmatrix}
+		a\\ b
+	\end{pmatrix}.
+\end{equation}
+
+The negative log-likelihood can be expressed as
+\begin{equation}
+	J_{\rm cal}(\boldsymbol{\theta})
+	=\frac{1}{n}\sum_{i=1}^{n}
+	\log\left(1+\exp\left[
+	-s_i\boldsymbol{\theta}^{\top}\mathbf z_i^{\rm aug}
+	\right]\right).
+\end{equation}
+
+Complete separation occurs if there exists a direction
+$\mathbf{d}$ satisfying
+\begin{equation}
+	s_i\mathbf{d}^{\top}\mathbf z_i^{\rm aug}>0
+	\qquad\text{for all }i.
+\end{equation}
+
+Quasi-complete separation occurs when all the corresponding
+inequalities are non-strict, with equality for some observations
+and strict inequality for at least one observation.
+
+Along the parameter trajectory
+\begin{equation}
+	\boldsymbol{\theta}(\lambda)=
+	\boldsymbol{\theta}_0+\lambda\mathbf{d},
+	\qquad \lambda\geq0,
+\end{equation}
+the loss decreases strictly but does not attain its infimum
+at finite $\lambda$.
+
+For the one-dimensional calibration predictor, with both
+classes represented and non-constant logits, separation occurs
+if either
+\begin{equation}
+	z_0^{\max}\leq z_1^{\min}
+	\qquad\text{or}\qquad
+	z_1^{\max}\leq z_0^{\min},
+\end{equation}
+where
+\begin{equation}
+	z_k^{\min}=\min_{i:y_i=k}z_i,
+	\qquad
+	z_k^{\max}=\max_{i:y_i=k}z_i.
+\end{equation}
+
+Strict inequality corresponds to complete separation, while
+equality corresponds to quasi-complete separation.
+
+In the absence of separation, and with an identifiable design,
+the loss is coercive. To see this, consider a unit direction
+$\mathbf{d}$ and define
+\begin{equation}
+	\psi(\mathbf{d})
+	=\max_i(-s_i\mathbf{d}^{\top}\mathbf z_i^{\rm aug}).
+\end{equation}
+
+Without a separating direction, $\psi(\mathbf{d})>0$ for every
+unit vector. Continuity and compactness of the unit sphere
+imply the existence of a uniform lower bound $\delta>0$.
+
+Using the inequality
+\begin{equation}
+	\log(1+e^u)\geq\max(0,u),
+\end{equation}
+we obtain
+\begin{equation}
+	J_{\rm cal}(\boldsymbol{\theta})
+	\geq
+	\frac{\delta}{n}\|\boldsymbol{\theta}\|.
+\end{equation}
+
+Thus the loss diverges as the parameter norm tends to infinity.
+Together with strict convexity, this establishes the existence
+and uniqueness of a finite unconstrained optimum.
+
+\subsection{Orientation of the Calibration Slope}
+
+The reusable calibration implementation requires a strictly
+positive slope in order to preserve the orientation of the
+original risk scores.
+
+Let $n_k=n_{\va,k}$ for $k\in\{0,1\}$ and $\widehat\pi=\widehat\pi_\va=n_1/n$ denote the observed prevalence. Define
+\begin{equation}
+	\overline z_k=\frac{1}{n_k}\sum_{i:y_i=k}z_i.
+\end{equation}
+
+At $b=0$, the optimal intercept is
+\begin{equation}
+	a_{\rm const}=\logit(\widehat\pi).
+\end{equation}
+
+The derivative with respect to the slope, evaluated at this
+parameter pair, is
+\begin{align}
+	\left.
+	\frac{\partial J_{\rm cal}}{\partial b}
+	\right|_{(a_{\rm const},0)}
+	&=
+	\frac{1}{n}\sum_i z_i(\widehat\pi-y_i)\\
+	&=
+	\widehat\pi(1-\widehat\pi)(\overline z_0-\overline z_1).
+\end{align}
+
+Assume that the unconstrained optimum exists, is finite and
+is unique. Strict convexity then implies
+\begin{equation}
+	\operatorname{sgn}(\widehat b)
+	=
+	\operatorname{sgn}(\overline z_1-\overline z_0).
+\end{equation}
+
+Consequently, a necessary and sufficient condition for a
+strictly positive unconstrained optimal slope is
+\begin{equation}
+	\boxed{\overline z_1>\overline z_0.}
+\end{equation}
+
+If the class-conditional mean logits coincide, the optimal
+slope is zero. If their ordering is reversed, the optimal
+slope is negative.
+
+Rejecting such solutions is a modelling policy of the present
+platform, rather than a general restriction of logistic
+regression.
+
+% ----------------------------
+% Intercept-Only Recalibration
+% ----------------------------
+\subsection{Intercept-Only Recalibration}
+Fix $b=1$ and use $a_0$ for the intercept of this separate model. For the unclipped logit $z(p)$:
+\begin{align}
+ q_0(p;a_0)&=\sigma(z(p)+a_0)
  =\frac{e^{a_0}p}{1-p+e^{a_0}p},\\
  \frac{q_0}{1-q_0}&=e^{a_0}\frac p{1-p}.
  \label{eq:intercept}
@@ -436,20 +837,20 @@ If both classes occur, a unique finite minimiser exists and solves
  \boxed{\frac1n\sum_i\sigma(z_i+\widehat a_0)=\widehat\pi_\va.}
  \label{eq:root}
 \end{equation}
-For unmodified scores, $\overline p<\widehat\pi_\va$ implies $f'(0)<0$ and hence $\widehat a_0>0$. With clipping, compare against the mean clipped score. With all-zero or all-one labels, the unconstrained optimum tends instead to $-\infty$ or $+\infty$ respectively.
+For unmodified scores, $\overline p=\overline p_\va<\widehat\pi_\va$ implies $f'(0)<0$ and hence $\widehat a_0>0$. With clipping, compare against the mean clipped score. With all-zero or all-one labels, the unconstrained optimum tends instead to $-\infty$ or $+\infty$ respectively.
 
 Generally $\widehat a_0\ne\logit(\widehat\pi_\va)-\logit(\overline p)$, because averaging and a nonlinear transform do not commute. That formula is exact for a constant unmodified score. Heterogeneous logits require a numerical solution.
 
 \subsection{Special case: pure prior shift}
 Suppose two populations have identical class-conditional feature distributions but distinct prevalences $\pi_1,\pi_2\in(0,1)$. By Bayes' theorem,
 \begin{equation}
- \frac{\Prob_j(Y=1\mid x)}{\Prob_j(Y=0\mid x)}
- =\frac{P_j(x\mid Y=1)}{P_j(x\mid Y=0)}
+ \frac{\Prob_j(Y=1\mid \mathbf X=\mathbf x)}{\Prob_j(Y=0\mid \mathbf X=\mathbf x)}
+ =\frac{\mathsf P_j(\mathbf x\mid Y=1)}{\mathsf P_j(\mathbf x\mid Y=0)}
   \frac{\pi_j}{1-\pi_j}.
 \end{equation}
-The likelihood ratio cancels between populations, giving
+Writing $\Prob_j$ for probability under population $j$ and $\pi^{(j)}(\mathbf x)=\Prob_j(Y=1\mid\mathbf X=\mathbf x)$, the likelihood ratio cancels between populations, giving
 \begin{equation}
- \logit(p_2(x))=\logit(p_1(x))+\logit(\pi_2)-\logit(\pi_1).
+ \logit(\pi^{(2)}(\mathbf x))=\logit(\pi^{(1)}(\mathbf x))+\logit(\pi_2)-\logit(\pi_1).
  \label{eq:prior}
 \end{equation}
 Thus an intercept-only correction is exact under pure prior shift when the starting score is the true posterior. The empirical recalibration estimates an intercept on validation scores without establishing that assumption; temporal change may be more complex.
@@ -468,22 +869,22 @@ These statements are exact-real-arithmetic results, not unconditional statements
 \subsection{Out-of-time application}
 The 2016 estimates are frozen and applied without refitting in 2017:
 \begin{equation}
- q(x)=\sigma(\widehat a+\widehat b\logit(p(x))).
+ q(\mathbf x)=\sigma(\widehat a+\widehat b\logit(p(\mathbf x))).
  \label{eq:composition}
 \end{equation}
-In exact arithmetic without clipping, $\logit(p(x))=\eta(x)$, so calibration is algebraically equivalent to a logistic model with intercept $\widehat a+\widehat b\widehat\beta_0$ and coefficients $\widehat b\widehat\beta$, leaving preprocessing fixed. This equivalence is altered at scores modified by clipping. The notebook currently stores only the uncalibrated pipeline and evaluates $q$ separately. The reusable representation remains to be designed.
+In exact arithmetic without clipping, $\logit(p(\mathbf x))=\eta(\mathbf x)$, so calibration is algebraically equivalent to a logistic model with intercept $\widehat a+\widehat b\widehat\beta_0$ and coefficients $\widehat b\widehat{\boldsymbol\beta}$, leaving preprocessing fixed. This equivalence is altered at scores modified by clipping. The notebook currently stores only the uncalibrated pipeline and evaluates $q$ separately. The reusable representation remains to be designed.
 
 \clearpage
 \part{Numerical formulation and safeguards}
 \section{Finite-precision arithmetic}
-For IEEE 754 binary64, the spacing from 1 to the next larger representable value is $\epsilon_{\rm mach}=2^{-52}\simeq2.22\times10^{-16}$. The unit roundoff under round-to-nearest is $2^{-53}$. The smallest positive normal is $2^{-1022}\simeq2.225\times10^{-308}$, the smallest positive subnormal is $2^{-1074}\simeq4.94\times10^{-324}$, and the largest finite number is about $1.798\times10^{308}$.
+For IEEE 754 binary64, the spacing from 1 to the next larger representable value is $\varepsilon_{\rm mach}=2^{-52}\simeq2.22\times10^{-16}$. The unit roundoff under round-to-nearest is $2^{-53}$. The smallest positive normal is $2^{-1022}\simeq2.225\times10^{-308}$, the smallest positive subnormal is $2^{-1074}\simeq4.94\times10^{-324}$, and the largest finite number is about $1.798\times10^{308}$.
 
 \begin{center}
 \begin{tabularx}{\textwidth}{p{.25\textwidth}Y}
 \toprule
 Failure mechanism & Relevance to the model\\
 \midrule
-Overflow & $e^t$ overflows when $t$ exceeds about 709.78 in binary64. Non-finite logits or exponentials invalidate subsequent operations.\\
+Overflow & $e^\xi$ overflows when $\xi$ exceeds about 709.78 in binary64. Non-finite logits or exponentials invalidate subsequent operations.\\
 Underflow & Exponentials with very negative arguments may become subnormal or zero. Tiny probabilities or gradients may vanish.\\
 Saturation & A finite logit can result in a probability rounded exactly to 0 or 1. For example, $1+e^{-40}$ rounds to 1.\\
 Cancellation & Subtracting nearly equal numbers can lose useful precision, e.g. in variance computation or a difference of two likelihood terms.\\
@@ -496,14 +897,14 @@ These are separate mechanisms. Clipping protects some logarithms but does not pr
 \subsection{Stable logistic function}
 The naive formula in Eq.~\eqref{eq:sigmoid} can overflow when its argument is very negative. The equivalent branching form
 \begin{equation}
- \sigma(t)=
+ \sigma(\xi)=
  \begin{cases}
- 1/(1+e^{-t}),&t\ge0,\\
- e^t/(1+e^t),&t<0
+ 1/(1+e^{-\xi}),&\xi\ge0,\\
+ e^\xi/(1+e^\xi),&\xi<0
  \end{cases}
  \label{eq:stablesig}
 \end{equation}
-evaluates exponentials only at non-positive arguments. This avoids exponential overflow but cannot prevent legitimate underflow or rounding saturation. Both the historical notebook and the reusable calibration module use \texttt{scipy.special.expit} rather than a naive exponential formula. For illustration $t=\pm1000$ will have probabilities represented as 1 or 0 in binary64, though neither mathematical probability equals an endpoint.
+evaluates exponentials only at non-positive arguments. This avoids exponential overflow but cannot prevent legitimate underflow or rounding saturation. Both the historical notebook and the reusable calibration module use \texttt{scipy.special.expit} rather than a naive exponential formula. For illustration $\xi=\pm1000$ will have probabilities represented as 1 or 0 in binary64, though neither mathematical probability equals an endpoint.
 
 \subsection{Stable logit and softplus}
 A stable interior logit representation is
@@ -515,10 +916,10 @@ where $\operatorname{log1p}(u)$ computes $\log(1+u)$ accurately near zero. This 
 
 For softplus,
 \begin{equation}
- \boxed{\softplus(t)=\max(t,0)+\operatorname{log1p}(e^{-|t|}).}
+ \boxed{\softplus(\xi)=\max(\xi,0)+\operatorname{log1p}(e^{-|\xi|}).}
  \label{eq:soft}
 \end{equation}
-This follows by factoring $e^t$ out of $1+e^t$ when $t>0$. Equivalently use \texttt{numpy.logaddexp(0,t)}. The signed-margin loss
+This follows by factoring $e^\xi$ out of $1+e^\xi$ when $\xi>0$. Equivalently use \texttt{numpy.logaddexp}$(0,\xi)$. The signed-margin loss
 \begin{equation}
  \ell(y,\sigma(\eta))=\softplus((1-2y)\eta)
  \label{eq:stableloss}
@@ -561,7 +962,7 @@ The reusable calibration transformation implements these safeguards by validatin
 
 The calibration parameters are required to satisfy
 \begin{equation}
-	a\in\mathbb{R},
+	a\in\R,
 	\qquad b>0,
 	\qquad 0<\varepsilon<\frac{1}{2},
 \end{equation}
@@ -578,13 +979,13 @@ The user-selected calibration threshold $10^{-10}$ is not machine epsilon. Sciki
 
 Although clipping guarantees finite input logits, it does not guarantee that the affine transformation
 \begin{equation}
-	t=a+bz_\varepsilon(p)
+	\zeta=a+bz_\varepsilon(p)
 \end{equation}
 can be represented in finite-precision arithmetic.
 
-Let $M$ denote the largest finite positive number representable in binary64:
+Let $M_{\rm max}$ denote the largest finite positive number representable in binary64:
 \begin{equation}
-	M=(2-2^{-52})2^{1023}
+	M_{\rm max}=(2-2^{-52})2^{1023}
 	\simeq 1.7976931348623157\times10^{308}.
 \end{equation}
 
@@ -606,30 +1007,340 @@ A logistic classifier exposes its pre-sigmoid score through its decision functio
 \subsection{Bounded scalar optimisation in the notebook}
 The historical intercept-only solution uses probability-space log loss as the scalar objective. The solver is \texttt{minimize\_scalar} from \texttt{scipy.optimize}, using the bounded method on $[-5,5]$. For the exact Bernoulli objective, derivatives in Eq.~\eqref{eq:interceptgrad} show that if $f'(-5)<0<f'(5)$, the unique unconstrained optimum lies strictly inside the interval. If $f'(-5)\ge0$, the constrained minimiser is the left boundary; if $f'(5)\le0$, it is the right boundary. A boundary solution need not satisfy mean calibration. Additional clipping inside the implemented probability-space metric may perturb the exact objective in extreme tails. The notebook records the returned solution; a reusable implementation should verify optimiser success.
 
-\subsection{Analytical root bracket and safeguarded solvers (proposed)}
-Define $r=\widehat\pi_\va\in(0,1)$ and let $z_{\min},z_{\max}$ be the extrema of finite logits. Equation~\eqref{eq:root} has the bracket
-\begin{equation}
- a_{\rm lo}=\logit(r)-z_{\max},\qquad
- a_{\rm hi}=\logit(r)-z_{\min}.
- \label{eq:bracket}
-\end{equation}
-At $a_{\rm lo}$ all $\sigma(z_i+a_{\rm lo})\le r$, whereas at $a_{\rm hi}$ all are $\ge r$. Thus the unique root is bracketed. For constant logits the bracket collapses to the exact solution. Bisection or a bracket-preserving root solver can replace generic minimisation. Newton iteration would give
-\begin{equation}
- a^{(m+1)}=a^{(m)}-
- \frac{\sum_i[\sigma(z_i+a^{(m)})-y_i]}
- {\sum_i\sigma(z_i+a^{(m)})[1-\sigma(z_i+a^{(m)})]}.
-\end{equation}
-Small curvature allows very large steps, so safeguard the update or preserve the bracket. A residual tolerance on $f'$ directly measures the mean calibration gap for the exact objective.
+\subsection{Analytical Root Bracket and Safeguarded Solvers}
 
-\subsection{Two-parameter optimisation and numerical conditions}
-For a Newton step use $H\Delta=-\nabla J$ with Eq.~\eqref{eq:calhess}, rather than explicitly computing the inverse of $H$. L-BFGS uses a limited-memory approximation of curvature; it avoids a dense Hessian in high-dimensional problems. For saturated scores, computing $q(1-q)$ may vanish prematurely. The equivalent $\sigma(t)\sigma(-t)$ with $t=a+bz$ can retain the small tail longer. For $y=1$, the residual $q-y=-\sigma(-t)$ avoids subtracting one from a rounded $q$. Both tails may ultimately underflow. These are mathematical implementation options, not claims about the current code.
+Define $\widehat\pi=\widehat\pi_\va\in(0,1)$ and let $z_{\min}$
+and $z_{\max}$ be the extrema of the finite clipped logits.
+Equation~\eqref{eq:root} has the bracket
+\begin{equation}
+	a_{\rm lo}=\logit(\widehat\pi)-z_{\max},
+	\qquad
+	a_{\rm hi}=\logit(\widehat\pi)-z_{\min}.
+	\label{eq:bracket}
+\end{equation}
 
-Proposed fit conditions: a nonempty calibration sample with aligned finite scores, both binary classes and enough score variation for a free slope; explicit detection of separation, non-finite coefficients and non-convergence; documented slope policy, constrained optima and moment residual tolerances. Regularising calibration would change the objective.
+At $a_{\rm lo}$, all $\sigma(z_i+a_{\rm lo})\leq\widehat\pi$,
+whereas at $a_{\rm hi}$ all
+$\sigma(z_i+a_{\rm hi})\geq\widehat\pi$.
+Consequently, the unique root lies within this interval.
+
+For constant logits the interval collapses to the exact
+analytical solution. The reusable implementation extends
+the interval by one log-odds unit on either side:
+\begin{equation}
+	a_{\rm lo}^{*}=a_{\rm lo}-1,
+	\qquad
+	a_{\rm hi}^{*}=a_{\rm hi}+1.
+\end{equation}
+
+This produces a strictly sign-changing interval in exact
+arithmetic and avoids the degenerate interval associated
+with constant logits. The additional margin is a numerical
+implementation choice rather than a statistical assumption.
+
+The empirical prevalence logit is evaluated directly from
+the class counts:
+\begin{equation}
+	\logit(\widehat\pi)=\log n_1-\log n_0.
+\end{equation}
+
+This avoids explicitly computing the complement of a
+prevalence that may be very close to unity.
+
+The reusable implementation uses Brent's root-finding
+algorithm through \texttt{scipy.optimize.brentq}, with an
+absolute root tolerance of $10^{-12}$ and the library's
+default relative tolerance. Solver convergence and finiteness
+of the resulting intercept are explicitly verified.
+
+Unlike the original notebook, the reusable estimator does
+not impose a fixed interval such as $[-5,5]$. In particular,
+for a constant original probability of $1/2$ and a single
+positive observation among $10^4$ observations, the exact
+optimal intercept is
+\begin{equation}
+	\widehat a_0=-\log(9999)\simeq-9.21024,
+\end{equation}
+which lies outside the historical search interval.
+
+\subsection{Stable Calibration Objective and Derivatives}
+
+Let $\zeta_i=a+bz_i$ denote the affine calibration logit, $\ell_i=\ell(y_i,\sigma(\zeta_i))$ the individual loss, and use the
+negative of the signed outcome defined earlier:
+\begin{equation}
+	-s_i=1-2y_i.
+\end{equation}
+
+The mean negative log-likelihood can be expressed as
+\begin{equation}
+	J_{\rm cal}=\frac{1}{n}\sum_{i=1}^{n}
+	\softplus(-s_i\zeta_i).
+\end{equation}
+
+The reusable implementation evaluates the softplus using
+\texttt{numpy.logaddexp}, exploiting the stable representation
+in Eq.~\eqref{eq:soft}.
+
+Differentiating the individual loss with respect to the
+calibration logit gives
+\begin{equation}
+	\frac{\partial\ell_i}{\partial\zeta_i}
+	=-s_i\sigma(-s_i\zeta_i).
+\end{equation}
+
+Equivalently,
+\begin{equation}
+	\sigma(\zeta_i)-y_i=
+	\begin{cases}
+		\sigma(\zeta_i),&y_i=0,\\
+		-\sigma(-\zeta_i),&y_i=1.
+	\end{cases}
+\end{equation}
+
+This formulation avoids subtracting unity from a probability
+that may have rounded to unity. It is used for both the
+intercept-only gradient and the two-parameter objective.
+
+For the curvature, the identity
+\begin{equation}
+	\boxed{
+		\sigma(\zeta_i)[1-\sigma(\zeta_i)]
+		=\sigma(\zeta_i)\sigma(-\zeta_i)
+	}
+\end{equation}
+provides a numerically preferable representation.
+
+For example, at $\zeta_i=40$, direct evaluation of
+$\sigma(\zeta_i)[1-\sigma(\zeta_i)]$ may produce zero in binary64
+because the probability has rounded to unity. The product
+$\sigma(\zeta_i)\sigma(-\zeta_i)$ retains the curvature of
+approximately $4.25\times10^{-18}$.
+
+Neither formulation can prevent eventual underflow.
+Furthermore, numerically vanishing curvature does not
+necessarily imply a vanishing gradient or statistical
+optimality.
+
+A confidently incorrect observation at $|\zeta_i|=1000$ can
+have a finite loss of approximately 1000, a nonzero
+first derivative and numerically vanishing second derivative.
+
+\subsection{Reparameterisation and Numerical Conditioning}
+
+The two-parameter calibration estimator standardises the
+clipped logits before numerical optimisation:
+\begin{equation}
+	\widetilde z_i=\frac{z_i-\mu_z}{s_z},
+\end{equation}
+where $\mu_z$ and $s_z$ denote the mean and standard
+deviation of the logits.
+
+The model is expressed in the transformed coordinates as
+\begin{equation}
+	\zeta_i=\widetilde a+\widetilde b \widetilde z_i.
+\end{equation}
+
+Expanding this expression gives
+\begin{equation}
+	\zeta_i=
+	\left(\widetilde a-\frac{\widetilde b\mu_z}{s_z}\right)
+	+\frac{\widetilde b}{s_z}z_i.
+\end{equation}
+
+The original calibration coefficients are therefore
+\begin{equation}
+	\boxed{
+		a=\widetilde a-\frac{\widetilde b\mu_z}{s_z},
+		\qquad
+		b=\frac{\widetilde b}{s_z}.
+	}
+	\label{eq:calibration_reparameterisation}
+\end{equation}
+
+This is an invertible change of parameter coordinates
+provided $s_z>0$. It does not modify the statistical model
+or introduce regularisation.
+
+In the standardised coordinates, the Hessian becomes
+\begin{equation}
+	\widetilde{\mathbf H}_{\rm cal}(\widetilde a,\widetilde b)
+	=\frac{1}{n}\sum_i
+	w_i
+	\begin{pmatrix}
+		1 & \widetilde z_i\\
+		\widetilde z_i & \widetilde z_i^2
+	\end{pmatrix},
+	\qquad
+	w_i=\sigma(\zeta_i)\sigma(-\zeta_i).
+\end{equation}
+
+At $(\widetilde a,\widetilde b)=(0,0)$, the weights are all equal to
+$1/4$. Since $\overline{\widetilde z}=0$ and
+$\overline{\widetilde z^2}=1$ in exact arithmetic,
+\begin{equation}
+	\widetilde{\mathbf H}_{\rm cal}(0,0)=\frac14 \mathbf I_2.
+\end{equation}
+
+More generally, when $\widetilde b=0$ and
+$\widetilde a=\logit(\widehat\pi)$,
+\begin{equation}
+	\widetilde{\mathbf H}_{\rm cal}(\logit(\widehat\pi),0)=\widehat\pi(1-\widehat\pi)\mathbf I_2.
+\end{equation}
+
+The Hessian therefore has a condition number of unity at
+the initial parameter vector in exact arithmetic.
+
+However, isotropic curvature does not necessarily imply
+large curvature. Under severe class imbalance, $\widehat\pi(1-\widehat\pi)$
+may be very small despite the condition number being one.
+Nor does standardisation guarantee satisfactory conditioning
+elsewhere in parameter space.
+
+\subsubsection{Numerically Stable Logit Standardisation}
+
+A reference value $c_{\rm ref}$ is subtracted before computing the
+mean:
+\begin{equation}
+	\mu_z=c_{\rm ref}+\frac{1}{n}\sum_i(z_i-c_{\rm ref}).
+\end{equation}
+
+The implementation then defines
+\begin{equation}
+	M_z=\max_i|z_i-\mu_z|
+\end{equation}
+and computes the scale through
+\begin{equation}
+	s_z=M_z
+	\sqrt{
+		\frac{1}{n}\sum_i
+		\left(\frac{z_i-\mu_z}{M_z}\right)^2
+	}.
+\end{equation}
+
+This is equivalent to the standard deviation in exact
+arithmetic but avoids squaring very large or unnecessary
+unscaled deviations.
+
+In finite-precision arithmetic, the computed centre may
+differ slightly from the exact mean. The computed scale
+then represents the root mean squared deviation about that
+representable centre. Consequently, exact zero mean and
+unit variance are not unconditional numerical guarantees.
+
+Standardisation improves the coordinates used by the
+optimiser, but it cannot create statistical information
+that was absent from the original observations.
+
+\subsection{Trust-Region Optimisation}
+
+The two-parameter estimator uses an unregularised
+maximum-likelihood objective, with initial parameters
+\begin{equation}
+	\widetilde a^{(0)}=\log n_1-\log n_0,
+	\qquad
+	\widetilde b^{(0)}=0.
+\end{equation}
+
+This corresponds to the optimal constant-probability model.
+
+The numerical optimisation uses the trust-region method
+\texttt{trust-exact} provided by
+\texttt{scipy.optimize.minimize}, supplying both the
+analytical gradient and the analytical Hessian.
+
+Write $\widetilde J_{\rm cal}(\widetilde{\boldsymbol{\theta}})=J_{\rm cal}(a,b)$ for the objective in the standardised coordinates of Eq.~\eqref{eq:calibration_reparameterisation}. At the current parameter vector $\widetilde{\boldsymbol{\theta}}=(\widetilde a,\widetilde b)^\top$,
+the local quadratic model is
+\begin{equation}
+	m(\boldsymbol{\Delta})
+	=\widetilde J_{\rm cal}(\widetilde{\boldsymbol{\theta}})
+	+\nabla\widetilde J_{\rm cal}^\top\boldsymbol{\Delta}
+	+\frac12\boldsymbol{\Delta}^\top
+	\widetilde{\mathbf H}_{\rm cal}\boldsymbol{\Delta}.
+\end{equation}
+
+The proposed update is determined by approximately minimising
+this model subject to
+\begin{equation}
+	\|\boldsymbol{\Delta}\|\leq R,
+\end{equation}
+where $R$ is the trust-region radius.
+
+The radius is adjusted according to the agreement between
+the predicted reduction of the quadratic approximation and
+the actual reduction of the objective function.
+
+This approach avoids accepting an unrestricted Newton
+step when the local quadratic approximation is unreliable.
+
+The implementation uses a maximum of 1000 iterations
+and a gradient norm tolerance of $10^{-8}$.
+
+Before optimisation, constant clipped logits, complete or
+quasi-complete separation, and non-positive ordering of the
+class-conditional mean logits are rejected.
+
+After optimisation, the implementation independently verifies:
+\begin{enumerate}
+	\item Successful solver termination.
+	\item Finite fitted parameters, objective and gradient.
+	\item A gradient norm not exceeding $10^{-8}$.
+	\item Finite and strictly positive numerical Hessian eigenvalues.
+	\item Finite coefficients and a strictly positive reconstructed
+	slope.
+\end{enumerate}
+
+These are numerical acceptance criteria.
+They do not guarantee small parameter uncertainty, satisfactory
+practical identifiability or predictive validity on independent
+data.
+
+\subsection{Numerical Precision of Coefficient Reconstruction}
+
+Although Eq.~\eqref{eq:calibration_reparameterisation}
+defines an exact transformation between parameter coordinates,
+its evaluation in finite-precision arithmetic can introduce
+significant errors.
+
+For nearly constant original logits, the scale $s_z$ may
+be extremely small, resulting in large values of both
+the reconstructed intercept $a$ and slope $b$.
+
+The evaluation
+\begin{equation}
+	\zeta_i^{\rm rec}=a+bz_i
+\end{equation}
+may then involve cancellation between large terms, even
+when the original standardised calibration logit
+\begin{equation}
+	\zeta_i^{\rm fit}=\widetilde a+\widetilde b\widetilde z_i
+\end{equation}
+has moderate magnitude.
+
+The reusable implementation explicitly compares the
+reconstructed and optimised logits on the calibration
+dataset. Its acceptance criterion is
+\begin{equation}
+	|\zeta_i^{\rm fit}-\zeta_i^{\rm rec}|
+	\leq 10^{-10}+10^{-10}|\zeta_i^{\rm rec}|
+	\qquad\text{for every }i.
+\end{equation}
+
+These tolerances are numerical engineering choices.
+Failure of this criterion causes the calibration estimator
+to reject the reconstructed model.
+
+Successful reconstruction on the calibration dataset
+does not guarantee equivalent numerical accuracy for all
+future inputs.
+
+This safeguard illustrates that mathematical identifiability,
+successful optimisation and finite-precision representability
+are distinct properties of a fitted model.
 
 \section{Numerical preprocessing and inference}
-Computing variance as $\E[X^2]-\E[X]^2$ can cause cancellation when the common magnitude is large relative to the spread. A centred or stable incremental variance computation is preferable, as encapsulated in the scaler. Constant features use an effective unit scale; nearly constant features may also require numerical safeguards. The one-hot indicators 0 and 1 are exactly representable. A matrix with implicit zeros may be stored sparsely; the density and sparsity are
+Computing the variance of a scalar variable $U$ as $\E[U^2]-\E[U]^2$ can cause cancellation when the common magnitude is large relative to the spread. A centred or stable incremental variance computation is preferable, as encapsulated in the scaler. Constant features use an effective unit scale; nearly constant features may also require numerical safeguards. The one-hot indicators 0 and 1 are exactly representable. A matrix with implicit zeros may be stored sparsely; the density and sparsity are
 \begin{equation}
- \rho=\frac{\#\{(i,j):V_{ij}\ne0\}}{n_I d},\qquad
+ \rho=\frac{\#\{(i,j):(\mathbf V_I)_{ij}\ne0\}}{n_I d},\qquad
  1-\rho.
 \end{equation}
 Sparse matrices may contain explicitly stored zeros, so \texttt{nnz} counts stored entries, not necessarily mathematical nonzero values. The notebook validates finiteness of the sparse stored values (implicit zeros are finite).
@@ -640,9 +1351,9 @@ The recorded persistence check verifies exact agreement of predictions from save
 
 \section{Numerical ties and discrimination invariance}
 \label{sec:ties}
-For $b>0$, the map in Eq.~\eqref{eq:clippedmap} is non-decreasing but not globally strictly increasing, since clipped tails are flat. Floating-point logit, affine transformation and sigmoid can create additional tied scores. If an originally concordant positive--negative pair becomes tied its AUC contribution falls by $1/2$; if an originally discordant pair becomes tied its contribution rises by $1/2$. With no other changes or reversals, and counts $C_+$ and $C_-$ of these pairs respectively,
+For $b>0$, the map in Eq.~\eqref{eq:clippedmap} is non-decreasing but not globally strictly increasing, since clipped tails are flat. Floating-point logit, affine transformation and sigmoid can create additional tied scores. If an originally concordant positive--negative pair becomes tied its AUC contribution falls by $1/2$; if an originally discordant pair becomes tied its contribution rises by $1/2$. For evaluation cohort $I$, with no other changes or reversals, and counts $C_+$ and $C_-$ of these pairs respectively,
 \begin{equation}
- \Delta\mathrm{AUC}=\frac{C_- - C_+}{2n_+n_-}.
+ \Delta\mathrm{AUC}=\frac{C_- - C_+}{2n_{I,1}n_{I,0}}.
 \end{equation}
 For AP, changed score groups modify precision at recall increments; no analogous universal half-credit rule exists. The notebook shows small AP differences after positive-slope recalibration, while AUC agrees at the printed precision. Clipping and numerical ties are plausible causes but have not been confirmed.
 
@@ -715,15 +1426,25 @@ Mean prediction & 0.1800 & 0.2231 & 0.2233\\
 The observed 2017 prevalence is 0.2313. Mean prediction is closer after calibration, but still below the observed rate. Full correction lowers 2017 log loss by about 0.008924 (1.71\% relative to the original); its advantage over intercept-only recalibration is 0.000174. These are historical point comparisons; no uncertainty or significance analysis has been performed. The 2016 results are in-sample with respect to calibration; the 2017 results are out-of-time relative to both fits. The small AP differences are retained rather than explained without verification.
 
 \section{Mathematical contracts for the next milestone}
-The baseline implements $x\mapsto\Phi_\tr(x)\mapsto\eta\mapsto p$. The exploratory calibration adds $p\mapsto c_\varepsilon(p)\mapsto z\mapsto q$. A reusable design should preserve these mathematical conditions:
+The baseline implements $\mathbf x\mapsto\Phi_\tr(\mathbf x)\mapsto\eta\mapsto p$. The exploratory calibration adds $p\mapsto c_\varepsilon(p)\mapsto z_\varepsilon(p)\mapsto q_\varepsilon$. A reusable design should preserve these mathematical conditions:
 \begin{enumerate}
  \item Freeze the base model, estimate on the separate calibration cohort, and retain class-1 score orientation and the same numerical convention at fit and inference.
  \item Require finite probabilities in $[0,1]$ with row correspondence; make identifiability, convergence, slope policy, clipping and numerical ties explicit.
  \item Evaluate metrics on independent test data without refitting.
 \end{enumerate}
-The reusable calibration transformation now implements parameter validation, probability validation, clipping, stable logit evaluation and safeguarded affine transformation.
+The reusable calibration module now implements both
+intercept-only and full logistic maximum-likelihood estimation,
+together with numerically safeguarded probability
+transformation.
 
-Automated parameter estimation, integration with the fitted underwriting model and out-of-time evaluation of the reusable calibration workflow remain under development.
+The estimators have been verified against analytical reference
+solutions and synthetic datasets, including numerical boundary
+conditions, finite-difference derivative comparisons and
+simulated optimisation failures.
+
+Integration with the fitted underwriting model, persistence
+of calibrated model artefacts and out-of-time evaluation of
+the reusable calibration workflow remain under development.
 
 \section*{Provenance and scope}
 \addcontentsline{toc}{section}{Provenance and scope}

@@ -10,11 +10,18 @@ The primary decision is whether extending credit to an applicant represents and 
 
 ## 2. Machine-learning problem
 
-For an applicant represented by features x, the predictive model estimates
+For an applicant represented by the feature vector
+$\mathbf{x}$, the intended predictive task is to estimate
 
-P(default|x)
+$$
+\mathbb{P}(Y=1 \mid \mathbf{X}=\mathbf{x}),
+$$
 
-The model therefore estimates the probability of default rather than directly making an approval decision.
+where $Y$ denotes the binary loan outcome.
+
+The fitted model produces a default probability
+$p(\mathbf{x})$ rather than directly making an approval
+decision.
 
 ## 3. Decision problem
 
@@ -43,19 +50,22 @@ The decision layer may incorporate:
 
 ## 4. Economic decision
 
-In a simplified setting let
+In a simplified setting, let
 
-G = gain from an approved customer who does not default,
+- $G$ denote the gain from an approved loan that does not default;
+- $L$ denote the loss from an approved loan that defaults;
+- $p$ denote the default probability used in the decision.
 
-L = loss from an approved customer who defaults,
+The expected value of approving the application is
 
-p = predicted probability of default.
+$$
+V(\mathrm{approve} \mid \mathbf{x})
+= (1-p)G - pL.
+$$
 
-The expected value of the approval is
-
-EV(approve) = (1-p)G -pL.
-
-An economically rational approval policy therefore depends on both predicted risk and the asymmetric economic consequences of the decision.
+An economically rational approval policy therefore depends
+on both predicted risk and the asymmetric economic
+consequences of the decision.
 
 ## 5. Project objective
 
@@ -66,3 +76,6 @@ The project will develop an end-to-end machine learning system that connects
 data -> risk estimation -> decision optimisation -> business value
 
 while addressing production concerns including reproducibility, testing, deployment, monitoring, explainability and governance.
+
+The mathematical notation and underlying derivations follow
+the [Mathematical Formulation](maths-formulation.tex).
