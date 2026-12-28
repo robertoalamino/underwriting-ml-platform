@@ -31,7 +31,11 @@ The original model systematically underestimated the observed default rate in th
 
 These results demonstrate the importance of distinguishing between a model's ability to rank borrowers by risk and the reliability of its estimated probabilities.
 
-The reported recalibration results were obtained in the exploratory modelling experiment. The currently persisted model contains the fitted preprocessing and logistic regression pipeline, but does not incorporate the subsequent probability calibration corrections. Integrating calibration into the reusable modelling and inference pipeline remains part of the development roadmap.
+The reported recalibration results were obtained in the exploratory modelling experiment. The currently persisted model contains the fitted preprocessing and logistic regression pipeline but does not incorporate the subsequent probability calibration corrections.
+
+A reusable logistic calibration transformation has now been implemented
+and tested, including parameter validation and numerical stability safeguards. Automated estimation of the calibration parameters and integration with model persistence and inference remain under
+development.
 
 The experiment is retrospective and subject to limitations arising from selective loan acceptance, outcome availability and differences between origination cohorts. These limitations are discussed in the
 [Limitations](#limitations) section below.
@@ -256,6 +260,46 @@ Domain-specific constraints, including economically meaningful numerical
 ranges, permissible categorical domains and cross-feature consistency,
 remain subject to further development.
 
+### Probability Calibration
+
+The project provides a reusable logistic probability calibration component in `underwriting.calibration`.
+
+The `LogisticCalibrator` class represents a calibration transformation defined by an intercept, a strictly positive slope and a probability clipping threshold.
+
+The implementation supports:
+
+- Intercept-only calibration when the slope is fixed at one.
+- Intercept and slope calibration.
+- Validation of calibration parameters and input probabilities.
+- Conversion to double-precision floating-point representation.
+- Numerically stable probability-to-logit transformations.
+- Probability clipping to avoid infinite input logits.
+- Numerically stable evaluation of the logistic function.
+- Detection of arithmetic overflow during the affine transformation.
+
+For example, a calibration transformation with specified parameters can be applied as follows:
+
+```python
+import numpy as np
+
+from underwriting.calibration import LogisticCalibrator
+
+calibrator = LogisticCalibrator(
+    intercept=0.25,
+    slope=1.0,
+)
+
+probabilities = np.array([0.1, 0.2, 0.5, 0.8])
+
+calibrated_probabilities = calibrator.transform(probabilities)
+```
+
+The parameters in this example are illustrative and have not been estimated from the LendingClub dataset.
+
+The current implementation applies a transformation with supplied parameters. Automated parameter estimation and integration with the model inference interface remain under development.
+
+The mathematical derivations and numerical considerations are documented in the [Mathematical Formulation](docs/maths-formulation.tex).
+
 ### Automated Tests
 
 Run the automated test suite from the repository root:
@@ -278,6 +322,12 @@ The current test suite covers:
 - Prediction invariance under column reordering, additional
   features and equivalent input representations.
 - Rejection of invalid applicant data before prediction.
+- Calibration parameter validation and immutability.
+- Probability input validation and clipping.
+- Numerically stable probability-to-logit conversion.
+- Logistic calibration transformation and analytical consistency.
+- Floating-point precision, saturation and overflow handling.
+- Monotonicity and preservation of input observation order.
 
 The test suite uses small synthetic datasets to verify individual
 components and their integration without requiring access to the
@@ -308,9 +358,7 @@ These tests do not yet constitute a complete end-to-end reproduction
 of the modelling experiments or a comprehensive assessment of
 production readiness.
 
-Additional tests will be introduced as the project develops,
-including probability calibration, domain-specific data validation,
-automated experiment reproduction and deployment verification.
+Additional tests will be introduced as the project develops, including calibration parameter estimation, calibrated model persistence and inference, domain-specific data validation, automated experiment reproduction and deployment verification.
 
 ## Decision Problem
 
@@ -351,7 +399,7 @@ The intended decision framework therefore separates:
 4. **Decision optimisation:** Select lending decisions that maximise an appropriate economic objective subject to
    operational, regulatory and risk constraints.
 
-The current project implements the initial predictive modelling and calibration stages. Economic decision optimisation remains part of the development roadmap.
+The current project implements the initial predictive modelling stage and has investigated probability calibration through exploratory experiments. A reusable calibration functionality is being developed. Economic decision optimisation remains part of the development roadmap.
 
 ## Mathematical Foundations
 
@@ -390,12 +438,14 @@ underwriting-ml-platform/
 ├── src/
 │   └── underwriting/
 │       ├── __init__.py
+│       ├── calibration.py
 │       ├── data.py
 │       ├── inference.py
 │       ├── preprocessing.py
 │       ├── schema.py
 │       └── training.py
 ├── tests/
+│   ├── test_calibration.py
 │   ├── test_data.py
 │   ├── test_inference.py
 │   ├── test_input_validation.py
@@ -478,7 +528,10 @@ The project's roadmap is organised into the five stages listed below.
 - [x] Implement and test structural input schema validation.
 - [x] Separate runtime, testing and research dependencies.
 - [x] Establish cross-platform continuous integration using GitHub Actions.
-- [ ] Integrate probability calibration into the reusable modelling pipeline.
+- [x] Implement and test a numerically stable logistic calibration transformation.
+- [ ] Implement and test intercept-only calibration parameter estimation.
+- [ ] Implement and test intercept and slope calibration parameter estimation.
+- [ ] Integrate probability calibration into the reusable modelling and inference pipeline.
 - [ ] Implement a reproducible end-to-end training and evaluation workflow.
 - [ ] Introduce experiment tracking and model versioning.
 - [ ] Establish a documented testing strategy and acceptance criteria.

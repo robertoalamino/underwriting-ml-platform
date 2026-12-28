@@ -32,6 +32,10 @@ duplication of testing dependency requirements.
 The reusable ML package does not require JupyterLab or other
 notebook-specific tools.
 
+SciPy is declared as a direct runtime dependency because the reusable calibration module uses its numerically stable logistic function. It was previously installed as a transitive dependency of scikit-learn.
+
+The existing pinned SciPy version satisfies the declared runtime dependency requirements, so no change to the dependency snapshot was required when SciPy became a direct dependency.
+
 ## Dependency Resolution and Constraints
 
 The dependency snapshot in `requirements-lock.txt` can be used

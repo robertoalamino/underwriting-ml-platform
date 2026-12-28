@@ -68,7 +68,14 @@ Analytical identities and their assumptions; numerical safeguards and their cons
 \tableofcontents
 \clearpage
 
+% XXXXXXXXXXXXXXXXXXXXXX
+% Analytical Formulation
+% XXXXXXXXXXXXXXXXXXXXXX
 \part{Analytical formulation}
+
+% ---------------------------------
+% Statistical and Decision Problems
+% ---------------------------------
 \section{Statistical and decision problems}
 Let $X$ denote the observable applicant/loan feature vector, $Y$ the binary outcome, $T$ the origination year, $A$ the historical acceptance indicator and $O$ the indicator that the outcome is available under the dataset inclusion rule. The recorded target is
 \begin{equation}
@@ -496,7 +503,7 @@ The naive formula in Eq.~\eqref{eq:sigmoid} can overflow when its argument is ve
  \end{cases}
  \label{eq:stablesig}
 \end{equation}
-evaluates exponentials only at non-positive arguments. This avoids exponential overflow but cannot prevent legitimate underflow or rounding saturation. The historical notebook uses \texttt{scipy.special.expit} rather than a naive exponential formula. For illustration $t=\pm1000$ will have probabilities represented as 1 or 0 in binary64, though neither mathematical probability equals an endpoint.
+evaluates exponentials only at non-positive arguments. This avoids exponential overflow but cannot prevent legitimate underflow or rounding saturation. Both the historical notebook and the reusable calibration module use \texttt{scipy.special.expit} rather than a naive exponential formula. For illustration $t=\pm1000$ will have probabilities represented as 1 or 0 in binary64, though neither mathematical probability equals an endpoint.
 
 \subsection{Stable logit and softplus}
 A stable interior logit representation is
@@ -543,12 +550,56 @@ The bound is symmetric in exact arithmetic; rounding $1-\varepsilon$ can cause a
 \end{equation}
 It has finite logit inputs even for endpoint probabilities, although the final sigmoid may still saturate for extreme coefficients. Clipping is an approximation: it leaves the interior interval unchanged but maps distinct scores in either tail to a common boundary. For $p\in[0,1]$, $|c_\varepsilon(p)-p|\le\varepsilon$; the log-odds error nevertheless need not remain bounded as an original interior probability approaches an endpoint.
 
-\subsection{Dtype and domain checks}
-Before clipping, require predicted probabilities to be real, finite and in $[0,1]$. NaN, infinity and genuinely out-of-range values indicate malformed output and should not be silently converted to plausible predictions. In binary32, $1-10^{-10}$ rounds to 1 if computed in that dtype, undermining upper clipping. A binary64 transformation with verified $0<\varepsilon<1-\varepsilon<1$ in that dtype protects both endpoints.
+% -----------------------
+% Dtype and Domain Checks
+% -----------------------
+\subsection{Dtype and Domain Checks}
+
+Before clipping, we require predicted probabilities to be real, finite and in $[0,1]$. NaN, infinity and genuinely out-of-range values indicate malformed output and should not be silently converted to plausible predictions. In binary32, $1-10^{-10}$ rounds to 1 if computed in that dtype, undermining upper clipping. A binary64 transformation with verified $0<\varepsilon<1-\varepsilon<1$ in that dtype protects both endpoints.
+
+The reusable calibration transformation implements these safeguards by validating the original probability array before converting its elements to binary64. The clipped logit is subsequently evaluated using Eq.~\eqref{eq:stablelogit}.
+
+The calibration parameters are required to satisfy
+\begin{equation}
+	a\in\mathbb{R},
+	\qquad b>0,
+	\qquad 0<\varepsilon<\frac{1}{2},
+\end{equation}
+with finite binary64 representations. In addition, the floating-point representation of $1-\varepsilon$ must be strictly smaller than unity.
+
+The positivity constraint on $b$ is a modelling policy intended to preserve the orientation of the original risk scores, rather than a mathematical requirement of logistic recalibration itself.
 
 The user-selected calibration threshold $10^{-10}$ is not machine epsilon. Scikit-learn's \texttt{log\_loss} documentation separately specifies clipping at the dtype's machine precision. This caps the penalty of a rounded confidently wrong probability; for binary64 the endpoint penalty is approximately $-\log(2^{-52})\simeq36.04$. In the signed-logit loss, there is no such artificial cap for finite logits. The metric's convention and the calibration convention must be distinguished in reproducibility tests.
 
-\subsection{Native logits as an alternative (proposed)}
+% -------------------------------------------------
+% Numerical Statbility of the Affine Transformation
+% -------------------------------------------------
+\subsection{Numerical Stability of the Affine Transformation}
+
+Although clipping guarantees finite input logits, it does not guarantee that the affine transformation
+\begin{equation}
+	t=a+bz_\varepsilon(p)
+\end{equation}
+can be represented in finite-precision arithmetic.
+
+Let $M$ denote the largest finite positive number representable in binary64:
+\begin{equation}
+	M=(2-2^{-52})2^{1023}
+	\simeq 1.7976931348623157\times10^{308}.
+\end{equation}
+
+Both the multiplication $bz_\varepsilon(p)$ and the subsequent addition of $a$ can produce arithmetic overflow. In particular, an intermediate multiplication may overflow even when the exact mathematical value of the complete affine expression would be representable because of cancellation.
+
+The current implementation therefore explicitly detects overflow and invalid floating-point operations during evaluation of the affine transformation and rejects the calculation rather than silently propagating non-finite logits.
+
+Underflow is not treated as an error during the affine transformation. Furthermore, saturation of the subsequent logistic function at zero or unity is permitted, since it can arise naturally from the finite-precision representation of valid probabilities.
+
+Consequently, clipping guarantees finite input logits but does not guarantee that the final calibrated probabilities lie strictly inside the open interval $(0,1)$.
+
+% -------------------------------
+% Native Logits as an Alternative
+% ------------------------------- 
+\subsection{Native Logits as an Alternative (proposed)}
 A logistic classifier exposes its pre-sigmoid score through its decision function. The score must be aligned to class 1 (binary decision scores ordinarily favour the second class). Using the native logit $\eta$ avoids the potentially lossy probability--logit round trip and the need for score clipping, but changes the historical procedure wherever probabilities saturate or are clipped. This is an intentional alternative, not exactly equivalent to Eq.~\eqref{eq:clippedmap}. Models that supply probabilities only may not expose logits.
 
 \section{Numerical calibration estimation}
@@ -670,7 +721,9 @@ The baseline implements $x\mapsto\Phi_\tr(x)\mapsto\eta\mapsto p$. The explorato
  \item Require finite probabilities in $[0,1]$ with row correspondence; make identifiability, convergence, slope policy, clipping and numerical ties explicit.
  \item Evaluate metrics on independent test data without refitting.
 \end{enumerate}
-These are requirements for milestone 12.3, not claims about an implemented reusable calibrator.
+The reusable calibration transformation now implements parameter validation, probability validation, clipping, stable logit evaluation and safeguarded affine transformation.
+
+Automated parameter estimation, integration with the fitted underwriting model and out-of-time evaluation of the reusable calibration workflow remain under development.
 
 \section*{Provenance and scope}
 \addcontentsline{toc}{section}{Provenance and scope}
